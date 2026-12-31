@@ -1,0 +1,22 @@
+# Se arma solo, no hace falta guardarlo
+node_modules/
+dist/
+armado/
+.astro/
+.wrangler/
+__pycache__/
+entorno/
+
+# Nunca subir: datos del negocio, copias y claves
+/datos/
+sistema/**/datos/
+*copia*.json
+.dev.vars*
+.env*
+secrets.toml
+
+# Archivos que crea Windows
+Thumbs.db
+desktop.ini
+*.exe
+*.zip

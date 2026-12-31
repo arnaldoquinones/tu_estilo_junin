@@ -1,0 +1,5 @@
+{
+  "negro": ["Negro", "#26272c"], "blanco": ["Blanco", "#f0f0ee"], "azul": ["Azul", "#123ecd"], "gris": ["Gris", "#9ea2aa"],
+  "marino": ["Azul marino", "#1b2448"], "bordo": ["Bordó", "#741628"], "arena": ["Arena", "#cbb898"], "verde": ["Verde oliva", "#42523e"],
+  "indigo": ["Azul índigo", "#344e7c"], "celeste": ["Celeste gastado", "#7898c4"], "carbon": ["Gris oscuro", "#3e4046"], "violeta": ["Violeta", "#5830c4"]
+}

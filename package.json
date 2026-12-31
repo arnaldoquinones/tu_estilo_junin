@@ -1,0 +1,10 @@
+{
+  "name": "tu-estilo-junin",
+  "private": true,
+  "scripts": {
+    "armar": "node sistema/nube/fuente/armar-nube.js armado/sistema.mjs",
+    "probar": "wrangler dev",
+    "publicar": "wrangler deploy"
+  },
+  "devDependencies": { "wrangler": "4.177.0" }
+}

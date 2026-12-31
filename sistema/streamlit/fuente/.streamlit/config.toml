@@ -1,0 +1,49 @@
+[server]
+# Solo se abre desde esta computadora. Para usarlo desde otras de la misma red, ver LEEME.txt
+address = "localhost"
+enableStaticServing = true
+maxUploadSize = 50
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "dark"
+primaryColor = "#4a6ff5"
+backgroundColor = "#080c24"
+secondaryBackgroundColor = "#0f1540"
+textColor = "#edf0ff"
+linkColor = "#8fb8ff"
+redTextColor = "#ff8fa0"
+borderColor = "#4553a0"
+dataframeBorderColor = "#2a346c"
+dataframeHeaderBackgroundColor = "#1a2257"
+baseRadius = "5px"
+buttonRadius = "5px"
+baseFontSize = 15
+font = "Plex, sans-serif"
+headingFont = "Plex, sans-serif"
+
+[theme.sidebar]
+backgroundColor = "#10163d"
+secondaryBackgroundColor = "#0a0f2e"
+
+[[theme.fontFaces]]
+family = "Plex"
+url = "app/static/plex-400.woff2"
+weight = 400
+[[theme.fontFaces]]
+family = "Plex"
+url = "app/static/plex-500.woff2"
+weight = 500
+[[theme.fontFaces]]
+family = "Plex"
+url = "app/static/plex-600.woff2"
+weight = 600
+[[theme.fontFaces]]
+family = "Plex"
+url = "app/static/plex-700.woff2"
+weight = 700

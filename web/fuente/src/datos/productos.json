@@ -1,0 +1,184 @@
+[
+ {
+  "id": "campera",
+  "nombre": "Campera inflable",
+  "rubro": "Ropa",
+  "detalle": "Acolchada, con cuello alto, cierre entero y bolsillos.",
+  "colores": [
+   "violeta",
+   "azul",
+   "negro"
+  ],
+  "talles": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "precio": 89000,
+  "buscar": [
+   "abrigo",
+   "camperon",
+   "inflable"
+  ]
+ },
+ {
+  "id": "estampada",
+  "nombre": "Remera estampada",
+  "rubro": "Estampados",
+  "detalle": "Jersey de algodón con estampa grande al frente.",
+  "colores": [
+   "blanco",
+   "negro",
+   "gris"
+  ],
+  "talles": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "precio": 21500,
+  "buscar": [
+   "estampa",
+   "camiseta"
+  ]
+ },
+ {
+  "id": "chomba",
+  "nombre": "Chomba con escudo",
+  "rubro": "Uniformes",
+  "detalle": "Piqué, con el escudo de tu empresa, club o escuela.",
+  "colores": [
+   "marino",
+   "blanco",
+   "bordo"
+  ],
+  "talles": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "precio": 29500,
+  "buscar": [
+   "polo",
+   "uniforme"
+  ]
+ },
+ {
+  "id": "jean",
+  "nombre": "Jean recto",
+  "rubro": "Ropa",
+  "detalle": "Denim de tiro medio, con costura a la vista.",
+  "colores": [
+   "indigo",
+   "celeste",
+   "negro"
+  ],
+  "talles": [
+   "38",
+   "40",
+   "42",
+   "44",
+   "46",
+   "48"
+  ],
+  "precio": 52000,
+  "buscar": [
+   "pantalon",
+   "vaquero"
+  ]
+ },
+ {
+  "id": "capucha",
+  "nombre": "Buzo canguro",
+  "rubro": "Ropa",
+  "detalle": "Frisa, con capucha, cordón y bolsillo al frente.",
+  "colores": [
+   "negro",
+   "gris",
+   "azul"
+  ],
+  "talles": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "precio": 48000,
+  "buscar": [
+   "capucha",
+   "hoodie",
+   "canguro"
+  ]
+ },
+ {
+  "id": "buzoest",
+  "nombre": "Buzo estampado",
+  "rubro": "Estampados",
+  "detalle": "Frisa, cuello redondo y estampa en franjas.",
+  "colores": [
+   "negro",
+   "gris",
+   "marino"
+  ],
+  "talles": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "precio": 46000,
+  "buscar": [
+   "estampa"
+  ]
+ },
+ {
+  "id": "remera",
+  "nombre": "Remera lisa",
+  "rubro": "Ropa",
+  "detalle": "Jersey de algodón, cuello redondo y manga corta.",
+  "colores": [
+   "blanco",
+   "azul",
+   "negro",
+   "bordo"
+  ],
+  "talles": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "XXL"
+  ],
+  "precio": 16500,
+  "buscar": [
+   "camiseta",
+   "basica"
+  ]
+ },
+ {
+  "id": "delantal",
+  "nombre": "Delantal de trabajo",
+  "rubro": "Uniformes",
+  "detalle": "Gabardina, con bolsillo doble y tiras para atar.",
+  "colores": [
+   "negro",
+   "indigo",
+   "bordo"
+  ],
+  "talles": [
+   "Único"
+  ],
+  "precio": 24000,
+  "buscar": [
+   "uniforme"
+  ]
+ }
+]

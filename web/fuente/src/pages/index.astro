@@ -1,0 +1,216 @@
+---
+import '../estilo.css';
+import negocio from '../datos/negocio.json';
+import productos from '../datos/productos.json';
+import colores from '../datos/colores.json';
+const rubros = [...new Set(productos.map((p) => p.rubro))];
+const numero = negocio.whatsapp.replace(/\D/g, '');   // para el enlace van solo los números
+const usuario = (u) => u.trim().replace(/^@/, '');
+const redes = [
+  ['Instagram', negocio.instagram && 'https://www.instagram.com/' + usuario(negocio.instagram)],
+  ['TikTok', negocio.tiktok && 'https://www.tiktok.com/@' + usuario(negocio.tiktok)],
+];
+const misma = negocio.instagram && usuario(negocio.instagram) === usuario(negocio.tiktok);
+const cuentas = misma ? '@' + usuario(negocio.instagram) : [negocio.instagram && 'Instagram @' + usuario(negocio.instagram), negocio.tiktok && 'TikTok @' + usuario(negocio.tiktok)].filter(Boolean).join(' · ');
+const local = [
+  ['Dirección', negocio.direccion], ['Horarios', negocio.horarios], ['WhatsApp', negocio.whatsapp],
+  ['Instagram y TikTok', cuentas], ['Formas de pago', negocio.pagos], ['Envíos', negocio.envios],
+];
+const pesos = (n) => '$ ' + n.toLocaleString('es-AR');
+const datos = { productos, colores, whatsapp: numero, negocio };
+---
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Tu Estilo Junín</title>
+<meta name="claude:search" content="Página pública de una tienda de ropa, estampados y uniformes. Tiene catálogo con colores y talles, un pedido que se arma en la web y se consulta por WhatsApp, un asistente para hacer preguntas y un formulario para cotizar por cantidad. Fondo azul noche con violeta y paneles con relieve. Tienda en línea, catálogo, landing page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#2f49b8">
+<meta name="description" content="Ropa, estampados y uniformes en Junín, Buenos Aires. Armá tu pedido en la web o consultanos por WhatsApp.">
+<meta property="og:title" content="Tu Estilo Junín">
+<meta property="og:description" content="Armá tu pedido en la web o consultanos por WhatsApp.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+{negocio.muestra && <meta name="robots" content="noindex">}
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="fotos/hero.webp">
+<style is:inline>
+@font-face{font-family:"IBM Plex Sans";font-weight:400;font-display:swap;src:url(letra/plex-400.woff2)}
+@font-face{font-family:"IBM Plex Sans";font-weight:500;font-display:swap;src:url(letra/plex-500.woff2)}
+@font-face{font-family:"IBM Plex Sans";font-weight:600;font-display:swap;src:url(letra/plex-600.woff2)}
+@font-face{font-family:"IBM Plex Sans";font-weight:700;font-display:swap;src:url(letra/plex-700.woff2)}
+</style>
+</head>
+<body>
+{negocio.muestra && <p class="muestra">Versión de muestra: los productos y precios son ejemplos, y la compra en línea todavía no está conectada.</p>}
+<header>
+  <a class="logo" href="#inicio"><img src="logo.webp" width="1000" height="202" alt="Tu Estilo Junín"></a>
+  <nav aria-label="Secciones"><a href="#catalogo">Catálogo</a><a href="#medida">Por cantidad</a><a href="#comprar">Cómo comprar</a><a href="#local">El local</a></nav>
+  <div class="redes">
+    {redes.map(([red, url]) => {
+      const Marca = url ? 'a' : 'button';
+      const props = url ? { href: url, target: '_blank', rel: 'noopener' } : { type: 'button', 'data-falta': red };
+      return <Marca {...props} class={red.toLowerCase()} aria-label={red} title={red}>{red === 'Instagram'
+        ? <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.500" y="2.500" width="19" height="19" rx="5.500"/><circle cx="12" cy="12" r="4.400"/><circle cx="17.400" cy="6.600" r=".7" fill="currentColor"/></svg>
+        : <svg viewBox="-1.500 -1.500 27 27" aria-hidden="true"><path fill="#25f4ee" transform="translate(-1.100 -.9)" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/><path fill="#fe2c55" transform="translate(1.100 .9)" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/><path fill="#fff" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>}</Marca>;
+    })}
+    <a class="whatsapp" href={`https://wa.me/${numero}?text=${encodeURIComponent('Hola. Quiero hacer una consulta.')}`} target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+  </div>
+  <button class="b" id="ver-lista" type="button" aria-label="Carrito" title="Carrito"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 3.5h2.6l2.7 11.2h10l2.4-8.2H6M9 19.8a.6.6 0 1 0 .01 0M17 19.8a.6.6 0 1 0 .01 0"/></svg><b id="cuenta">0</b></button>
+</header>
+
+<main>
+<section class="hero" id="inicio">
+  <div class="ia">
+    <form id="ia-form">
+      <span class="ia-marca"><svg class="destello" viewBox="0 0 32 32" aria-hidden="true"><path d="M13 4.5c1.2 7 3.500 9.300 10.500 10.500-7 1.200-9.300 3.500-10.500 10.500C11.800 18.500 9.500 16.200 2.500 15 9.500 13.800 11.800 11.500 13 4.500zM25 2.500c.5 3 1.500 4 4.500 4.500-3 .5-4 1.500-4.500 4.500-.5-3-1.500-4-4.500-4.500 3-.5 4-1.500 4.500-4.500zM25.500 20c.5 3 1.500 4 4.500 4.500-3 .5-4 1.500-4.500 4.500-.5-3-1.500-4-4.500-4.500 3-.5 4-1.500 4.500-4.500z"/></svg><b>AI</b></span>
+      <input id="ia-texto" aria-label="Preguntale a la AI" placeholder="¿En qué podemos ayudarte?" autocomplete="off" maxlength="300" enterkeyhint="send">
+      <button type="submit"><span>Preguntar</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5.500l6.500 6.500-6.500 6.500"/></svg></button>
+    </form>
+    <div class="ia-ideas" role="group" aria-label="Preguntas para empezar"><button type="button">¿Cuánto sale la campera?</button><button type="button">Mostrame remeras</button><button type="button">Uniformes para mi empresa</button></div>
+  </div>
+  <div class="texto">
+    <h1>Ropa, estampados y uniformes en Junín</h1>
+    <p>Armá tu pedido y compralo en la web, o consultanos por WhatsApp antes de decidir.</p>
+    <div class="fila"><a class="btn" href="#catalogo">Ver el catálogo</a><a class="btn b" href="#medida">Pedir por cantidad</a></div>
+  </div>
+  <div class="prendas" aria-hidden="true">
+    <img src="fotos/hero-capucha.webp" alt=""><img src="fotos/hero-estampada.webp" alt=""><img src="fotos/hero-campera.webp" alt="">
+  </div>
+</section>
+
+<section id="catalogo">
+  <div class="cab">
+    <h2>Catálogo</h2>
+    <div class="filtros" role="group" aria-label="Filtrar por rubro">
+      <button type="button" aria-pressed="true" data-rubro="">Todo</button>
+      {rubros.map((r) => <button type="button" aria-pressed="false" data-rubro={r}>{r}</button>)}
+    </div>
+  </div>
+  <ul class="grilla">
+    {productos.map((p, i) => (
+      <li data-rubro={p.rubro} data-id={p.id}>
+        <a href={'#' + p.id} aria-label={`${p.nombre}: ver colores y talles`}><img src={`fotos/${p.id}-${p.colores[0]}.webp`} width="800" height="1000" alt="" loading={i < 4 ? 'eager' : 'lazy'}></a>
+        <div class="datos">
+          <h3>{p.nombre}</h3>
+          <p class="precio">{pesos(p.precio)}</p>
+          <p class="det">{p.detalle}</p>
+          <div class="colores" role="group" aria-label={`Color de ${p.nombre}`}>
+            {p.colores.map((c, j) => <button type="button" aria-pressed={j === 0 ? 'true' : 'false'} data-color={c} aria-label={colores[c][0]} title={colores[c][0]}><i style={`background:${colores[c][1]}`}></i></button>)}
+          </div>
+          <a class="btn b" href={'#' + p.id}>Agregar al carrito</a>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<section id="medida">
+  <div class="panel cotizar">
+    <div class="foto"><img src="fotos/chomba-marino.webp" width="800" height="1000" alt="Chomba azul marino con un escudo bordado, de ejemplo" loading="lazy"></div>
+    <form id="c-form">
+      <h2>Estampados y uniformes por cantidad</h2>
+      <p>Para tu empresa, tu club, tu escuela o tu grupo. Contanos qué necesitás y seguimos por WhatsApp.</p>
+      <div class="dos">
+        <div><label for="c-prenda">Prenda</label><select id="c-prenda"><option>Remeras</option><option>Chombas</option><option>Buzos</option><option>Camperas</option><option>Delantales</option><option>Otra prenda</option></select></div>
+        <div><label for="c-cant">Cuántas</label><input id="c-cant" type="number" inputmode="numeric" min="1" max="99999" placeholder="Por ejemplo, 20"></div>
+      </div>
+      <label for="c-det">Qué lleva</label><textarea id="c-det" rows="2" maxlength="400" placeholder="Por ejemplo, escudo al frente y nombre en la espalda"></textarea>
+      <a class="btn wa" id="c-enviar" target="_blank" rel="noopener">Pedir cotización por WhatsApp</a>
+      <p class="aviso">Si tenés el logo o el dibujo, mandalo en el mismo chat.</p>
+    </form>
+  </div>
+</section>
+
+<section id="comprar">
+  <div class="panel pasos">
+    <h2>Cómo comprar</h2>
+    <ol>
+      <li><h3>Armá tu pedido</h3><p>Elegí color, talle y cantidad de cada producto. Podés sumar todos los que quieras.</p></li>
+      <li><h3>Compralo o consultanos</h3><p>Terminá la compra en la web, o mandanos el pedido por WhatsApp si querés preguntar algo antes.</p></li>
+      <li><h3>Recibilo o pasá a buscarlo</h3><p>Elegís la entrega al terminar el pedido. Por WhatsApp la arreglamos en el chat.</p></li>
+    </ol>
+  </div>
+  <div class="chat">
+    <h3>Si consultás, así nos llega</h3>
+    <p class="globo" id="globo"></p>
+    <button type="button" id="abrir-lista"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 3.5h2.6l2.7 11.2h10l2.4-8.2H6M9 19.8a.6.6 0 1 0 .01 0M17 19.8a.6.6 0 1 0 .01 0"/></svg>Ver el carrito</button>
+  </div>
+</section>
+
+<section id="local">
+  <div class="panel">
+    <h2>El local</h2>
+    <dl>{local.map(([k, v]) => <div><dt>{k}</dt><dd class={v ? '' : 'falta'}>{v || 'A completar'}</dd></div>)}</dl>
+  </div>
+</section>
+</main>
+
+<footer>
+  <img src="logo.webp" width="1000" height="202" alt="" loading="lazy">
+  <nav aria-label="Pie"><a href="#catalogo">Catálogo</a><a href="#medida">Por cantidad</a><a href="#comprar">Cómo comprar</a><a href="#local">El local</a></nav>
+  <p>Junín, provincia de Buenos Aires</p>
+</footer>
+
+<dialog id="ficha" aria-labelledby="f-nombre">
+  <button class="cerrar" type="button" aria-label="Cerrar">×</button>
+  <img id="f-foto" width="800" height="1000" alt="">
+  <form id="f-form">
+    <h2 id="f-nombre"></h2>
+    <p id="f-detalle"></p>
+    <p class="precio" id="f-precio"></p>
+    <fieldset><legend>Color: <span id="f-color"></span></legend><div class="colores" id="f-colores"></div></fieldset>
+    <fieldset id="f-caja-talles"><legend>Talle</legend><div class="talles" id="f-talles"></div></fieldset>
+    <fieldset><legend id="f-unidad">Cantidad</legend><div class="cant"><button class="b" type="button" data-paso="-1" aria-label="Restar">−</button><input id="f-cant" type="number" inputmode="numeric" min="1" max="999" value="1" aria-labelledby="f-unidad"><button class="b" type="button" data-paso="1" aria-label="Sumar">+</button></div></fieldset>
+    <p class="error" id="f-error" role="alert"></p>
+    <button type="submit">Agregar al carrito</button>
+  </form>
+</dialog>
+
+<dialog id="lista" aria-labelledby="l-titulo">
+  <button class="cerrar" type="button" aria-label="Cerrar">×</button>
+  <h2 id="l-titulo" tabindex="-1">Tu carrito</h2>
+  <div id="l-vacia"><p>Todavía no agregaste productos.</p><a class="btn" href="#catalogo" data-cerrar>Ver el catálogo</a></div>
+  <div id="l-llena">
+    <ul id="l-items"></ul>
+    <p class="total"><span>Total</span><b class="l-total"></b></p>
+    {negocio.muestra && <p class="aviso">Precios de ejemplo.</p>}
+    <button type="button" id="l-comprar">Comprar en la web</button>
+    <a class="btn wa l-enviar" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+    {!negocio.whatsapp && <p class="aviso">Falta cargar el número del local. Por ahora, WhatsApp te deja elegir a quién mandarle el mensaje.</p>}
+  </div>
+  <form id="l-datos" hidden>
+    <p class="cartel">La compra en línea todavía no está conectada. Esto muestra cómo va a ser: no se cobra ni se envía nada.</p>
+    <label for="d-nombre">Nombre y apellido</label><input id="d-nombre" autocomplete="name" maxlength="80" required>
+    <label for="d-tel">Teléfono</label><input id="d-tel" type="tel" autocomplete="tel" maxlength="30" required>
+    <fieldset class="opciones"><legend>Entrega</legend>
+      <label><input type="radio" name="entrega" id="d-retiro" value="Retiro en el local" checked> Retiro en el local</label>
+      <label><input type="radio" name="entrega" id="d-envio" value="Envío"> Envío</label>
+    </fieldset>
+    <div id="d-caja-dir" hidden><label for="d-dir">Dirección de entrega</label><input id="d-dir" autocomplete="street-address" maxlength="160"></div>
+    <p class="total"><span>Total</span><b class="l-total"></b></p>
+    <button type="submit">Ver cómo termina</button>
+    <button class="b" type="button" data-volver>Volver al carrito</button>
+  </form>
+  <div id="l-fin" hidden>
+    <p class="cartel">Fin de la muestra. No se cobró nada y el local no recibió este pedido.</p>
+    <p>Cuando la compra esté conectada, acá se paga y queda registrado el pedido:</p>
+    <p class="resumen" id="l-resumen"></p>
+    <a class="btn wa l-enviar" target="_blank" rel="noopener">Mandarlo por WhatsApp</a>
+    <button class="b" type="button" data-volver>Volver al carrito</button>
+  </div>
+</dialog>
+<button id="chat-abrir" type="button" hidden aria-label="Preguntale a la AI"><svg class="destello" viewBox="0 0 32 32" aria-hidden="true"><path d="M13 4.5c1.2 7 3.500 9.300 10.500 10.500-7 1.200-9.300 3.500-10.500 10.500C11.800 18.500 9.500 16.200 2.500 15 9.500 13.800 11.800 11.500 13 4.500zM25 2.500c.5 3 1.500 4 4.500 4.500-3 .5-4 1.500-4.500 4.500-.5-3-1.500-4-4.500-4.500 3-.5 4-1.500 4.500-4.500zM25.500 20c.5 3 1.500 4 4.500 4.500-3 .5-4 1.500-4.500 4.500-.5-3-1.500-4-4.500-4.500 3-.5 4-1.500 4.500-4.500z"/></svg>AI</button>
+<section id="chat" role="dialog" aria-labelledby="chat-titulo" hidden>
+  <div class="chat-cab"><span class="ia-marca"><svg class="destello" viewBox="0 0 32 32" aria-hidden="true"><path d="M13 4.5c1.2 7 3.500 9.300 10.500 10.500-7 1.200-9.300 3.500-10.500 10.500C11.800 18.500 9.500 16.200 2.500 15 9.500 13.800 11.800 11.500 13 4.500zM25 2.500c.5 3 1.500 4 4.500 4.500-3 .5-4 1.500-4.500 4.500-.5-3-1.500-4-4.500-4.500 3-.5 4-1.500 4.500-4.500zM25.500 20c.5 3 1.500 4 4.500 4.500-3 .5-4 1.500-4.500 4.500-.5-3-1.500-4-4.500-4.500 3-.5 4-1.500 4.500-4.500z"/></svg></span><div><h2 id="chat-titulo" tabindex="-1">Asistente AI</h2>{negocio.muestra && <p>Muestra: por ahora con respuestas automáticas</p>}</div><button class="cerrar" id="chat-cerrar" type="button" aria-label="Cerrar el asistente">×</button></div>
+  <div id="chat-charla" role="log" aria-live="polite" tabindex="0" aria-label="Conversación"></div>
+  <form id="chat-form"><input id="chat-texto" aria-label="Tu mensaje" placeholder="Escribí tu pregunta" autocomplete="off" maxlength="300" enterkeyhint="send"><button type="submit" aria-label="Enviar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/></svg></button></form>
+</section>
+<p id="av" role="status" hidden></p>
+
+<script type="application/json" id="datos" set:html={JSON.stringify(datos).replace(/</g, '\\u003c')}></script>
+<script src="../catalogo.js"></script>
+</body>
+</html>

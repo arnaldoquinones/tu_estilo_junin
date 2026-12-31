@@ -1,0 +1,33 @@
+SISTEMA DE GESTIÓN DE TU ESTILO JUNÍN, VERSIÓN EN STREAMLIT
+
+Abrir en Windows
+  1. Instala Python 3.11 o más nuevo desde python.org (tilda "Add python.exe to PATH").
+  2. Descomprime esta carpeta y abre iniciar.bat. La primera vez descarga lo necesario.
+  3. Se abre solo en el navegador, en http://localhost:8501
+
+Abrir en Mac o Linux, dentro de la carpeta
+  python3 -m venv entorno
+  entorno/bin/pip install -r requirements.txt
+  entorno/bin/streamlit run app.py
+
+Traer lo que ya cargaste en el HTML
+  Hoy > Traer mis datos del HTML, y elige el archivo .json. También está en Reportes.
+  A partir de ahí carga en un solo sistema: el HTML y este no se sincronizan.
+
+Dónde quedan los datos
+  En datos/Tu-Estilo-Junin.json, con una copia por día en datos/copias (las últimas 60).
+  Al actualizar el sistema, no borres la carpeta datos.
+
+Usarlo desde otras computadoras de la misma red
+  En .streamlit/config.toml cambia address = "localhost" por address = "0.0.0.0".
+  No tiene contraseña: cualquiera en esa red podría entrar. No lo expongas a internet así.
+
+Publicarlo en internet
+  Streamlit Community Cloud no conserva los archivos cuando la aplicación se reinicia: con esta
+  versión se perderían los datos. Antes hay que guardarlos en una base en línea.
+
+Cómo está armado
+  nucleo/      cálculos, controles y guardado. No depende de Streamlit: sirve para la etapa siguiente.
+    almacen.py   dónde se guardan los datos; para usar una base en línea se agrega otra clase acá.
+  pantallas/   lo que se ve.
+  pruebas/     controles automáticos: pip install pytest, y después python -m pytest pruebas

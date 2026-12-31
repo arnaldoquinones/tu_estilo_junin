@@ -1,0 +1,13 @@
+// Cómo publica Cloudflare el sistema de gestión. Lo lee solo en cada cambio que llega a GitHub.
+{
+  "name": "tuestilojunin-sistema",
+  "main": "armado/sistema.mjs",
+  "compatibility_date": "2026-06-01",
+  "build": { "command": "node sistema/nube/fuente/armar-nube.js armado/sistema.mjs" },
+  // La base de datos se crea sola la primera vez y después se reutiliza siempre la misma.
+  "d1_databases": [{ "binding": "DB", "database_name": "tuestilojunin-datos" }],
+  // Lo que se cambie en el panel de Cloudflare (Variables) no se borra al publicar.
+  "keep_vars": true
+  // Para el Asistente gratis, agregar una coma arriba y esta línea:
+  // "ai": { "binding": "AI" }
+}

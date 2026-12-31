@@ -1,0 +1,7 @@
+// Cómo publica Cloudflare la web para compradores (en Root directory va: web/fuente).
+{
+  "name": "tuestilojunin-web",
+  "compatibility_date": "2026-06-01",
+  "build": { "command": "npm run build" },
+  "assets": { "directory": "./dist" }
+}
