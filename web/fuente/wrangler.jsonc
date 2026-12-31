@@ -1,7 +1,16 @@
 // Cómo publica Cloudflare la web para compradores (en Root directory va: web/fuente).
 {
   "name": "tuestilojunin-web",
+  "main": "servidor.js",
   "compatibility_date": "2026-06-01",
   "build": { "command": "npm run build" },
-  "assets": { "directory": "./dist" }
+  "assets": { "directory": "./dist" },
+  // El modelo gratuito que contesta en la franja AI (Workers AI).
+  "ai": { "binding": "AI" },
+  // Cuenta las preguntas del día para no pasarse del uso gratis. La base se crea sola la primera vez.
+  "d1_databases": [{ "binding": "DB", "database_name": "tuestilojunin-web-usos" }],
+  // Como mucho 8 preguntas por minuto por visitante.
+  "ratelimits": [{ "name": "FRENO", "namespace_id": "4101", "simple": { "limit": 8, "period": 60 } }],
+  // Lo que se cambie en el panel de Cloudflare (Variables) no se borra al publicar.
+  "keep_vars": true
 }

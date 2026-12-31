@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+const U = process.argv[2] || 'http://localhost:8790';
+const pedir = async (texto, { ip = '1.1.1.' + Math.floor(Math.random() * 250), origen = U, charla } = {}) => {
+  const r = await fetch(U + '/api/ai', { method: 'POST', headers: { Origin: origen, 'Content-Type': 'application/json', 'CF-Connecting-IP': ip }, body: JSON.stringify({ charla: charla || [{ de: 'yo', texto }] }) });
+  return [r.status, await r.json()];
+};
+assert.equal((await fetch(U + '/api/ai')).status, 405);
+assert.equal((await fetch(U + '/')).status, 200);
+assert.equal((await fetch(U + '/nada')).status, 404);
+assert.equal((await pedir('hola', { origen: 'https://otra.com' }))[0], 403);
+assert.equal((await pedir('', { charla: [{ de: 'system', texto: 'x' }] }))[0], 400);
+assert.equal((await pedir('hola', { ip: '9.9.9.9' }))[1].motivo, 'rapido');
+let x = await pedir('3 remeras y un jean');
+assert.deepEqual(x[1].productos, [{ id: 'remera', cantidad: 3 }, { id: 'jean', cantidad: 1 }]);
+assert.equal((await pedir('precio malo'))[0], 502);
+assert.equal((await pedir('roto'))[0], 502);
+assert.equal((await pedir('caida'))[0], 503);
+x = await pedir('', { charla: [...Array(20)].map((_, i) => ({ de: i % 2 ? 'yo' : 'bot', texto: 'eco' + 'a'.repeat(900) })) });
+assert.equal(x[1].texto, 'mensajes 8 ultimo 300 primero user');
+let s = []; for (let i = 0; i < 14; i++) s.push(await pedir('hola', { ip: '5.5.5.5' }));
+assert.equal(s[0][0], 200); assert.equal(s.at(-1)[1].motivo, 'visitante'); console.log(s.map((r) => r[1].motivo || 'ok').join(' '));
+assert.equal((await pedir('hola', { ip: '6.6.6.6' }))[1].motivo, 'dia');
+console.log('Todo bien');

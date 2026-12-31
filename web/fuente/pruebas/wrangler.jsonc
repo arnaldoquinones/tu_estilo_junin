@@ -1,0 +1,7 @@
+// Solo para probar en la computadora: igual a la web, con un modelo simulado en lugar del de Cloudflare.
+{
+  "name": "web-prueba", "main": "srv.mjs", "compatibility_date": "2026-06-01",
+  "assets": { "directory": "../dist" },
+  "d1_databases": [{ "binding": "DB", "database_name": "prueba", "database_id": "prueba" }],
+  "vars": { "TOPE_WEB": "14", "TOPE_VISITANTE": "12" }
+}
