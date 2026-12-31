@@ -70,8 +70,11 @@ async function conGratis(env, charla) {
   const messages = [{ role: 'system', content: AG_GUIA }, ...charla.flatMap(m => m.de === 'persona' ? [{ role: 'user', content: m.texto }] : m.de === 'agente' ? [m.crudo] : m.l.map(x => ({ role: 'tool', tool_call_id: x.id, content: x.texto })))];
   let x;
   try { x = await env.AI.run(env.MODELO_GRATIS || AG_GRATIS, { messages, max_tokens: 3000, tools: AG_HERR.map(h => ({ type: 'function', function: { name: h.name, description: h.description, parameters: h.esquema } })) }) }
-  catch (e) { console.error('agente', e?.message); throw agError(/neuron|quota|limit|allocation|4006/i.test(e?.message || '') ? 'Se terminó el uso gratuito de hoy. Se renueva a las 21, hora argentina.' : 'El modelo gratuito no contestó. Vuelve a intentar.') }
-  const m = x?.choices?.[0]?.message || { content: x?.response, tool_calls: x?.tool_calls };
+  catch (e) { console.error('agente', e?.message); throw agError(/neuron|quota|allocation|4006/i.test(e?.message || '') ? 'Se terminó el uso gratuito de hoy. Se renueva a las 21, hora argentina.' : 'El modelo gratuito no contestó. Vuelve a intentar. Detalle: ' + String(e?.message || 'sin detalle').slice(0, 200)) }
+  // Según el modelo, Cloudflare contesta en uno de estos tres formatos
+  const sal = Array.isArray(x?.output) ? x.output : null;
+  const m = x?.choices?.[0]?.message || (sal ? { content: sal.filter(o => o.type === 'message').flatMap(o => o.content || []).map(o => o.text || '').join(''), tool_calls: sal.filter(o => o.type === 'function_call').map(o => ({ id: o.call_id, name: o.name, arguments: o.arguments })) } : { content: x?.response, tool_calls: x?.tool_calls });
+  if (x?.choices?.[0]?.finish_reason === 'length') throw agError('La respuesta quedó cortada. Pide algo más puntual.', 422);
   const usos = (m.tool_calls || []).map(t => { const f = t.function || t; let datos = f.arguments; if (typeof datos === 'string') try { datos = JSON.parse(datos) } catch { datos = null } return { id: t.id || 'u' + azar(6), nombre: f.name, datos } }), texto = String(m.content ?? '').trim();
   return { crudo: { role: 'assistant', content: texto, ...(usos.length ? { tool_calls: usos.map(u => ({ id: u.id, type: 'function', function: { name: u.nombre, arguments: JSON.stringify(u.datos ?? {}) } })) } : {}) }, texto, usos };
 }

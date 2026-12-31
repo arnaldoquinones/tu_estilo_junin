@@ -7,7 +7,7 @@
   // La base de datos se crea sola la primera vez y después se reutiliza siempre la misma.
   "d1_databases": [{ "binding": "DB", "database_name": "tuestilojunin-datos" }],
   // Lo que se cambie en el panel de Cloudflare (Variables) no se borra al publicar.
-  "keep_vars": true
-  // Para el Asistente gratis, agregar una coma arriba y esta línea:
-  // "ai": { "binding": "AI" }
+  "keep_vars": true,
+  // El modelo gratuito del Asistente (Workers AI).
+  "ai": { "binding": "AI" }
 }
