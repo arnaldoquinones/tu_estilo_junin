@@ -8,6 +8,30 @@ const pesos = (n) => '$ ' + n.toLocaleString('es-AR');
 const foto = (id, c) => { const r = `fotos/${id}-${c}.webp`; return window.FOTOS?.[r] || r; };
 const el = (tag, props = {}, ...hijos) => { const e = Object.assign(document.createElement(tag), props); e.append(...hijos); return e; };
 
+/* ---------- Entrada del logo, igual que en el sistema: TU ESTILO llega de la izquierda y frena de golpe; JUNIN llega después, de la derecha ---------- */
+{
+  const marca = document.querySelector('header .logo'), logo = marca.firstElementChild;
+  let anda = false;
+  const entrar = () => {
+    if (anda || !logo.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    anda = true;
+    const jun = logo.cloneNode();
+    jun.alt = '';
+    jun.style.cssText = 'position:absolute;inset:0;clip-path:polygon(64% 65%,110% 65%,110% 130%,64% 130%)';
+    marca.append(jun);
+    logo.style.clipPath = 'polygon(-5% -10%,110% -10%,110% 65%,64% 65%,64% 130%,-5% 130%)';
+    // d es el sentido: se inclina hacia atrás al venir rápido y hacia adelante al frenar
+    const pasos = (d, k) => [[0, -110, 'vw', 20], [.4, 0, 'px', 20], [.53, 30 * k, 'px', -20], [.68, -11 * k, 'px', 9], [.83, 4 * k, 'px', -4], [1, 0, 'px', 0]]
+      .map(([offset, x, u, g], i) => ({ offset, transform: `translateX(${x * d}${u}) skewX(${g * d}deg)`, easing: i ? 'ease-in-out' : 'linear' }));
+    const a = logo.animate(pasos(1, 1), { duration: 1150, fill: 'backwards', delay: 120 });
+    const b = jun.animate(pasos(-1, .7), { duration: 1050, fill: 'backwards', delay: 620 });
+    const fin = () => { jun.remove(); logo.style.clipPath = ''; anda = false; };
+    Promise.all([a.finished, b.finished]).then(fin, fin);
+  };
+  entrar();
+  marca.addEventListener('click', entrar);
+}
+
 /* ---------- Pedido (queda guardada en este navegador) ---------- */
 const CLAVE = 'pedido-v1';
 let lista = [];

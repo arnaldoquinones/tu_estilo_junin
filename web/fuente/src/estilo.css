@@ -16,10 +16,9 @@ button:hover,.btn:hover{filter:brightness(1.12)}button:active,.btn:active{transf
 .b{background:linear-gradient(180deg,#3b478c,#262f69 55%,#1e2658);box-shadow:inset 0 1px 0 #ffffff40,inset 0 -1px 2px #05081f80,0 3px 0 #10153c,0 9px 15px -3px #01020ecc}
 .panel{background:var(--cara);box-shadow:var(--alto);border-radius:8px;padding:clamp(20px,3vw,36px)}
 .ico{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.muestra{background:#0a0f2e;color:var(--mute);font-size:14px;text-align:center;padding:7px 16px}
 
 header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:28px;padding:10px var(--lado);background:linear-gradient(180deg,#4762d6,#2f45ab 55%,#26358c);box-shadow:inset 0 1px 0 #b9c8ff8c,inset 0 -1px 0 #141d5c,0 10px 26px -6px #01020ecc}
-.logo img{width:250px;filter:drop-shadow(0 4px 5px #060a2e99)}.logo{flex:none}
+header{overflow-x:clip}.logo img{width:250px;transform-origin:50% 100%}.logo{flex:none;position:relative;z-index:1;filter:drop-shadow(0 4px 5px #060a2e99)}
 header nav{display:flex;gap:4px;margin-left:auto}header nav a{color:#fff;text-decoration:none;font-weight:500;padding:11px 13px;border-radius:5px}header nav a:hover{background:#ffffff1f}
 .redes{display:flex;gap:9px}.redes>*{width:46px;height:46px;min-height:0;padding:0;display:grid;place-items:center;border-radius:6px;color:#fff;background:radial-gradient(circle at 28% 108%,#fdf497 0%,#fdd04f 9%,#fd5949 42%,#d6249f 63%,#285aeb 98%);box-shadow:inset 0 1px 0 #ffffff80,inset 0 -2px 3px #070a3399,0 2px 0 #10164f,0 6px 10px -1px #01020e99}.redes>.tiktok{background:linear-gradient(170deg,#2a2a2e,#050506 60%)}.redes>.tiktok svg{width:26px;height:26px}.redes>:hover{filter:brightness(1.15)}.redes svg{width:23px;height:23px}.redes>.whatsapp{background:linear-gradient(170deg,#5bf07f,#25d366 45%,#12a84b)}
 #cuenta{min-width:24px;padding:0 6px;border-radius:4px;background:#0a0f2e;box-shadow:var(--hondo);font-size:14px;line-height:24px}
