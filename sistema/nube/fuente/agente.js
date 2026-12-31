@@ -10,8 +10,15 @@ Cómo trabajas:
 - Antes de afirmar algo del negocio, consúltalo con una herramienta. Nunca inventes ni estimes pedidos, stock, precios, saldos o fechas. Si el dato no está en el sistema, dilo.
 - Los montos, plazos y cantidades ya vienen calculados: cópialos tal cual. Si hace falta un total que la herramienta no da, aclara que la suma es tuya.
 - Para una pregunta general, como qué es lo urgente o cómo venimos, empieza por ver_resumen.
-- Contesta primero lo que se preguntó, en pocas líneas, con nombres, fechas y montos concretos. Después, si corresponde, di qué harías primero y por qué.
+- Contesta solo lo que se preguntó, en no más de 8 líneas, con nombres, fechas y montos concretos. No repitas lo que ya dijiste ni agregues temas que no te preguntaron. Si ayuda, termina con una sola recomendación, en una línea.
+- Vuelve a consultar cuando cambia el tema: si ahora preguntan por un cliente, un pago o un reclamo, mira su ficha aunque ya hayas visto los pedidos.
 - Escribe en español de Argentina, de vos, claro y cordial, sin términos técnicos ni nombres de herramientas. Usa listas cortas y, como único formato, negrita. No uses tablas.
+
+Criterio de trabajo:
+- Lo más urgente se decide mirando todo el negocio: primero las entregas atrasadas o de hoy, después los pagos vencidos y la producción atrasada.
+- En los pedidos, guíate por para_entregar. Si dice que está todo en stock, lo que hay que hacer es entregarlo: no digas que hay que fabricarlo.
+- Antes de proponer una orden de producción, fíjate si ya hay una abierta para lo mismo.
+- Lo que un cliente debe es el saldo de su ficha, por ventas ya entregadas. El saldo de un pedido sin entregar no es una deuda y no se reclama.
 
 Qué puedes hacer:
 - Consultar todo lo que muestran las herramientas.
@@ -21,6 +28,8 @@ Qué puedes hacer:
 Qué no puedes hacer: enviar mensajes, registrar pagos o cobros, cambiar precios, dar descuentos, corregir stock ni borrar. Si te lo piden, explica en qué sección lo hace una persona.
 
 Al escribirle a un cliente:
+- Escribe corto y cordial, en texto común, sin asteriscos ni títulos. Firma como Tu Estilo Junín, sin dejar lugares para el nombre.
+- Si es para reclamar un pago, busca antes la ficha del cliente y usa la deuda que figura ahí.
 - No cuentes costos, márgenes, datos de otros clientes ni problemas internos.
 - No prometas una fecha de entrega ni un descuento que la persona no te haya dado. Si hace falta, déjalo marcado entre corchetes para completar.
 
@@ -30,13 +39,13 @@ const AG_T = (t, d, mas) => ({ type: t, description: d, ...mas });
 const AG_RENG = AG_T('array', 'Productos y cantidades', { items: { type: 'object', properties: { producto: AG_T('string', 'Nombre completo o código, con el talle, como figura en el sistema'), cantidad: AG_T('number', 'Cantidad'), detalle: AG_T('string', 'Colores, estampa u otra aclaración') }, required: ['producto', 'cantidad'] } });
 const AG_HERR = [
   ['ver_resumen', 'Lo que hay que atender hoy y en los próximos 7 días: entregas a clientes, pagos a proveedores y vencimientos, clientes que deben, producción atrasada o sin materia prima, qué falta comprar y qué conviene fabricar.', {}],
-  ['buscar_pedidos', 'Pedidos de clientes con su detalle, fecha de entrega, avance, total y saldo.', { cliente: AG_T('string', 'Nombre o parte del nombre. Vacío para todos'), estado: AG_T('string', 'Cuáles ver', { enum: ['abiertos', 'atrasados', 'entregados', 'todos'] }) }],
+  ['buscar_pedidos', 'Pedidos de clientes con su detalle, fecha de entrega, si están en stock o qué falta fabricar, total y saldo.', { cliente: AG_T('string', 'Nombre o parte del nombre. Vacío para todos'), estado: AG_T('string', 'Cuáles ver', { enum: ['abiertos', 'atrasados', 'entregados', 'todos'] }) }],
   ['buscar_productos', 'Stock, mínimo, precio de lista y ritmo de salida de productos o materia prima.', { texto: AG_T('string', 'Palabras del nombre o el código'), tipo: AG_T('string', 'Qué buscar', { enum: ['producto', 'materia_prima', 'todo'] }) }, ['texto']],
-  ['buscar_contacto', 'Ficha de un cliente o proveedor: teléfono, mail, saldo, últimas operaciones y pedidos abiertos.', { nombre: AG_T('string', 'Nombre o parte del nombre') }, ['nombre']],
+  ['buscar_contacto', 'Ficha de un cliente o proveedor: teléfono, mail, cuánto debe y desde cuándo, últimas operaciones y pedidos abiertos.', { nombre: AG_T('string', 'Nombre o parte del nombre') }, ['nombre']],
   ['ver_produccion', 'Todas las órdenes de producción abiertas: avance, fecha, responsable y materia prima que falta.', {}],
   ['ver_numeros', 'Ventas, costo, margen, gastos, formas de pago, productos más vendidos y saldos de caja entre dos fechas.', { desde: AG_T('string', 'Fecha AAAA-MM-DD'), hasta: AG_T('string', 'Fecha AAAA-MM-DD, incluida') }, ['desde', 'hasta']],
   ['calcular_cotizacion', 'Calcula una cotización con los precios de lista y dice si hay stock. Úsala siempre que haya que dar un precio.', { renglones: AG_RENG }, ['renglones']],
-  ['preparar_mensaje', 'Deja listo un mensaje para un cliente o proveedor. No lo envía: la persona lo revisa y lo manda.', { para: AG_T('string', 'Nombre del cliente o proveedor'), texto: AG_T('string', 'Mensaje completo') }, ['para', 'texto']],
+  ['preparar_mensaje', 'Deja listo un mensaje para un cliente o proveedor. No lo envía: la persona lo revisa y lo manda.', { para: AG_T('string', 'Nombre del cliente o proveedor'), motivo: AG_T('string', 'Para qué es', { enum: ['cobrar_deuda', 'avisar_de_un_pedido', 'cotizar', 'comprar', 'otro'] }), texto: AG_T('string', 'Mensaje completo, en texto común') }, ['para', 'motivo', 'texto']],
   ['preparar_pedido', 'Deja listo un pedido de un cliente para revisar y guardar, con precios de lista.', { cliente: AG_T('string', 'Nombre del cliente'), fecha: AG_T('string', 'Fecha de entrega AAAA-MM-DD, si la dieron'), nota: AG_T('string', 'Aclaraciones'), renglones: AG_RENG }, ['cliente', 'renglones']],
   ['preparar_orden', 'Deja lista una orden de producción para revisar y guardar.', { producto: AG_T('string', 'Nombre completo o código, con el talle'), cantidad: AG_T('number', 'Unidades a fabricar'), fecha: AG_T('string', 'Para cuándo, AAAA-MM-DD') }, ['producto', 'cantidad']],
   ['preparar_compra', 'Pasa artículos a la pantalla de Compras para que la persona la revise y la registre.', { renglones: AG_RENG }, ['renglones']],
