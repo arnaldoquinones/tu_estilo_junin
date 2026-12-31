@@ -4,7 +4,7 @@ Fotos: public/fotos/<id>-<color>.webp, 800 x 1000. Las actuales son dibujos hech
 Datos del local: src/datos/negocio.json. instagram y tiktok llevan solo el usuario; con eso los íconos de arriba pasan a ser enlaces. whatsapp se escribe como se quiere ver, con +54 9 adelante; para el enlace se usan solo los números.
 "muestra": true marca los precios como ejemplo y pide a Google no mostrar la página.
 Para salir en serio: cargar datos reales, conectar la compra (src/catalogo.js, "Compra en la web") y sus carteles en index.astro, y recién ahí poner muestra en false.
-AI de la página: servidor.js (instrucciones, límites y modelo gratis de Cloudflare) y src/bot.js (la ventana). El modelo redacta y elige productos; los precios y totales salen siempre de productos.json. Si la AI falla o llega al tope del día, contestan las reglas de src/bot.js ("buscar" agrega sinónimos).
+AI de la página: servidor.js (instrucciones, límites y modelo gratis de Cloudflare) y src/bot.js (la ventana). El modelo redacta y elige productos; los precios y totales salen siempre de productos.json (la AI escribe [total] y servidor.js pone el monto). Si la AI falla o llega al tope del día, contestan las reglas de src/bot.js ("buscar" agrega sinónimos).
 Topes: 100 preguntas por día entre todos y 25 por visitante. Se cambian en Cloudflare con las variables TOPE_WEB y TOPE_VISITANTE; TOPE_WEB en 0 apaga la AI y deja las reglas. MODELO_WEB cambia el modelo.
 Pruebas con un modelo simulado: npx wrangler dev -c pruebas/wrangler.jsonc --port 8790 y, aparte, node pruebas/ai.mjs
 Un solo HTML para abrir con doble clic: python3 un-archivo.py DESTINO.html (después de npm run build).

@@ -19,6 +19,9 @@ x = await pedir('', { charla: [...Array(20)].map((_, i) => ({ de: i % 2 ? 'yo' :
 assert.equal(x[1].texto, 'mensajes 8 ultimo 300 primero user');
 x = await pedir('', { charla: [{ de: 'yo', texto: 'remeras' }, { de: 'bot', texto: 'Tengo dos.', productos: ['remera', 'estampada', 'falso'] }, { de: 'yo', texto: 'memoria' }] });
 assert.equal(x[1].texto, 'Vi estampada y remera');
+assert.equal((await pedir('monto'))[1].texto, 'Te salen $ 101.500. ¿Qué talle?');
+assert.equal((await pedir('sin producto'))[0], 502);
+assert.equal((await pedir('', { charla: [{ de: 'yo', texto: 'a' }, { de: 'bot', texto: 'sale $ 101.500. Bien' }, { de: 'yo', texto: 'vuelta' }] }))[1].texto, 'si');
 let s = []; for (let i = 0; i < 14; i++) s.push(await pedir('hola', { ip: '5.5.5.5' }));
 assert.equal(s[0][0], 200); assert.equal(s.at(-1)[1].motivo, 'visitante'); console.log(s.map((r) => r[1].motivo || 'ok').join(' '));
 assert.equal((await pedir('hola', { ip: '6.6.6.6' }))[1].motivo, 'dia');

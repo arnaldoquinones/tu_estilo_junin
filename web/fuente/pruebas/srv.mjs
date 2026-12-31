@@ -1,5 +1,8 @@
 import web from '../servidor.js';
 const R = [
+  [/monto/, () => ({ texto: 'Te salen [total]. ¿Qué talle?', productos: [{ id: 'remera', cantidad: 3 }, { id: 'jean' }] })],
+  [/sin producto/, () => ({ texto: 'Sale [total].', productos: [] })],
+  [/vuelta/, (e) => ({ texto: e.messages[2].content.includes('sale [total]. Bien') ? 'si' : 'no', productos: [] })],
   [/memoria/, (e) => ({ texto: 'Vi ' + JSON.parse(e.messages[2].content).productos.map((p) => p.id).join(' y '), productos: [] })],
   [/lenta/, async () => { await new Promise((s) => setTimeout(s, 1500)); return { texto: 'Acá la tenés.', productos: [{ id: 'jean' }] }; }],
   [/precio malo/, () => ({ texto: 'La campera sale $ 100.', productos: [{ id: 'campera' }] })],
