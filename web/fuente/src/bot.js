@@ -92,7 +92,7 @@ export function iniciarChat({ productos, colores, negocio, pesos, enlace, foto }
       try { r = await preguntar(); } catch (e) { console.info('AI:', e.message); r = { ...responder(t), nota: 'Respuesta automática.' }; }
       espera.remove(); pensando = false; caja.removeAttribute('aria-busy');
     } else r = responder(t);
-    memoria.push({ de: 'bot', texto: r.texto });
+    memoria.push({ de: 'bot', texto: r.texto, productos: (r.productos || []).map((p) => p.id) });
     burbuja('bot', r, t === 'Hablar con una persona' ? '' : t);
   }
   /* La franja de AI está debajo de la barra azul. Cuando se la pasa de largo, queda una pestaña colgando de la barra. */
