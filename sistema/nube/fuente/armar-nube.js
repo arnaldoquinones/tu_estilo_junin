@@ -2,7 +2,9 @@
 // Uso: node armar-nube.js <archivo de destino>. La página, la letra y el logo salen de ../../independiente/fuente/web.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const web = n => path.join(__dirname, '../../independiente/fuente/web', n), aqui = n => fs.readFileSync(path.join(__dirname, n), 'utf8');
-let s = fs.readFileSync(path.join(__dirname, '../../index.html'), 'utf8');
+let s = fs.readFileSync(path.join(__dirname, '../../index.html'), 'utf8').replace(/\r\n/g, '\n');
+const calculos = require('./calculos.js')(s);
+if (!/Qué puedes hacer:[\s\S]*?\n\nAl escribirle a un cliente:/.test(aqui('agente.js'))) throw new Error('telegram.js reemplaza una parte de AG_GUIA que ya no está');
 const cambiar = (a, b) => { const n = s.split(a).length - 1; if (n !== 1) throw new Error('Se esperaba una vez, hay ' + n + ': ' + a.slice(0, 80)); s = s.replace(a, () => b) };
 const uno = r => { const m = s.match(r); if (!m) throw new Error('No está: ' + r); return m[0] };
 cambiar(uno(/<link href="https:\/\/fonts\.googleapis\.com[^>]*>/), '<link rel="stylesheet" href="/letra.css"><script src="/nube.js"></script>');
@@ -25,6 +27,8 @@ const ARCHIVOS = {
 ${Object.entries(archivos).map(([k, v]) => k + ': ' + trozos(v)).join(',\n')}
 };
 ${ascii(aqui('agente.js'))}
+${ascii(calculos)}
+${ascii(aqui('telegram.js'))}
 ${ascii(aqui('servidor.js'))}
 // FIN: si ves este renglon, se copio todo.
 `;

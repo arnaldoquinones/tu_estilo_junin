@@ -20,6 +20,10 @@ for (const f of document.querySelectorAll('form')) {
       const r = await fetch(f.dataset.a, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(x) }), d = await r.json();
       if (r.status === 401) return location.replace('/entrar');
       if (!r.ok) throw new Error(d.error);
+      if (d.enlace) { // conectar Telegram: el enlace se muestra, no se guarda
+        const a = document.createElement('a'), p = document.createElement('p'); a.href = d.enlace; a.textContent = d.texto; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.className = 'enlace'; p.className = 'm'; p.textContent = d.nota;
+        return f.replaceChildren(a, p);
+      }
       if (!d.aviso) return location.replace('/');
       try { sessionStorage.setItem('aviso', d.aviso) } catch { }
       location.reload();
