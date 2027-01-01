@@ -1,5 +1,5 @@
 import { chromium } from 'playwright-core'; import assert from 'assert';
-const U = 'http://localhost:8787/', br = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const U = `http://localhost:${process.env.PUERTO||8787}/`, br = await chromium.launch({ executablePath:process.env.CHROME||'/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const c = await br.newContext({ locale: 'es-AR', timezoneId: 'America/Argentina/Buenos_Aires', viewport: { width: 1366, height: 900 } }), a = await c.newPage(); a.setDefaultTimeout(7000);
 a.on('console', m => ['error', 'warning'].includes(m.type()) && console.log('consola:', m.text().slice(0, 300))); a.on('pageerror', e => console.log('ERROR', e.stack));
 const est = () => a.waitForFunction(() => document.getElementById('est')?.textContent === 'Datos compartidos al día');

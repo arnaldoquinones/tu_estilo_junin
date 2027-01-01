@@ -1,5 +1,5 @@
 import assert from 'assert';import crypto from 'crypto';import fs from 'fs';
-const B='http://localhost:8787';
+const B=`http://localhost:${process.env.PUERTO||8787}`;
 const K=(n,c)=>crypto.pbkdf2Sync(c,'tu-estilo-junin|'+n,600000,32,'sha256').toString('hex');
 const f=async(r,{b,ck,ip='1.1.1.1',o=B,raw}={})=>{const h={'CF-Connecting-IP':ip};if(ck)h.Cookie=ck;if(b!==undefined||raw){h.Origin=o;h['Content-Type']='application/json'}const x=await fetch(B+r,{method:h.Origin?'POST':'GET',headers:h,body:raw??(b&&JSON.stringify(b)),redirect:'manual'});const t=await x.text();let j;try{j=JSON.parse(t)}catch{}return{s:x.status,t,j,h:x.headers,ck:x.headers.get('set-cookie')?.split(';')[0]}};
 let r=await f('/');assert.equal(r.h.get('location'),'/entrar');

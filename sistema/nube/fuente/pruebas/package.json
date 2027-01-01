@@ -1,0 +1,7 @@
+{
+  "name": "pruebas-sistema",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node correr.mjs" },
+  "devDependencies": { "miniflare": "4.20260730.0", "playwright-core": "1.63.0" }
+}
