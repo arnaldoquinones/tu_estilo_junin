@@ -56,14 +56,15 @@ const agClave = env => env.CLAVE_CLAUDE || env.ANTHROPIC_API_KEY || '';
 const agMotores = env => [...(agClave(env) ? ['claude'] : []), ...(typeof env.AI?.run === 'function' ? ['gratis'] : [])];
 const agError = (texto, estado = 503) => Object.assign(new Error(texto), { agente: texto, estado });
 
+// guia y herr cambian según el canal: la página usa las de arriba; Telegram, las suyas (telegram.js).
 // La charla llega en un formato propio, igual para cualquier modelo: persona, agente y datos (lo que devolvieron las herramientas).
-async function conClaude(env, charla) {
+async function conClaude(env, charla, guia = AG_GUIA, herr = AG_HERR) {
   const messages = charla.map(m => m.de === 'persona' ? { role: 'user', content: m.texto } : m.de === 'agente' ? { role: 'assistant', content: m.crudo }
     : { role: 'user', content: m.l.map(x => ({ type: 'tool_result', tool_use_id: x.id, content: x.texto, ...(x.error ? { is_error: true } : {}) })) });
   let r, x;
   try {
     r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: AbortSignal.timeout(90000), headers: { 'Content-Type': 'application/json', 'x-api-key': agClave(env).trim(), 'anthropic-version': '2026-10-21' },
-      body: JSON.stringify({ model: env.MODELO_CLAUDE || AG_CLAUDE, max_tokens: 8000, output_config: { effort: 'medium' }, cache_control: { type: 'ephemeral' }, system: AG_GUIA, tools: AG_HERR.map(h => ({ name: h.name, description: h.description, input_schema: h.esquema })), messages }) });
+      body: JSON.stringify({ model: env.MODELO_CLAUDE || AG_CLAUDE, max_tokens: 8000, output_config: { effort: 'medium' }, cache_control: { type: 'ephemeral' }, system: guia, tools: herr.map(h => ({ name: h.name, description: h.description, input_schema: h.esquema })), messages }) });
     x = await r.json();
   } catch { throw agError('El asistente no contestó a tiempo. Vuelve a intentar.') }
   if (!r.ok) {
@@ -75,10 +76,10 @@ async function conClaude(env, charla) {
   const c = x.content || [];
   return { crudo: c, texto: c.filter(b => b.type === 'text').map(b => b.text).join('\n').trim(), usos: c.filter(b => b.type === 'tool_use').map(b => ({ id: b.id, nombre: b.name, datos: b.input })) };
 }
-async function conGratis(env, charla) {
-  const messages = [{ role: 'system', content: AG_GUIA }, ...charla.flatMap(m => m.de === 'persona' ? [{ role: 'user', content: m.texto }] : m.de === 'agente' ? [m.crudo] : m.l.map(x => ({ role: 'tool', tool_call_id: x.id, content: x.texto })))];
+async function conGratis(env, charla, guia = AG_GUIA, herr = AG_HERR) {
+  const messages = [{ role: 'system', content: guia }, ...charla.flatMap(m => m.de === 'persona' ? [{ role: 'user', content: m.texto }] : m.de === 'agente' ? [m.crudo] : m.l.map(x => ({ role: 'tool', tool_call_id: x.id, content: x.texto })))];
   let x;
-  try { x = await env.AI.run(env.MODELO_GRATIS || AG_GRATIS, { messages, max_tokens: 3000, tools: AG_HERR.map(h => ({ type: 'function', function: { name: h.name, description: h.description, parameters: h.esquema } })) }) }
+  try { x = await env.AI.run(env.MODELO_GRATIS || AG_GRATIS, { messages, max_tokens: 3000, tools: herr.map(h => ({ type: 'function', function: { name: h.name, description: h.description, parameters: h.esquema } })) }) }
   catch (e) { console.error('agente', e?.message); throw agError(/neuron|quota|allocation|4006/i.test(e?.message || '') ? 'Se terminó el uso gratuito de hoy. Se renueva a las 21, hora argentina.' : 'El modelo gratuito no contestó. Vuelve a intentar. Detalle: ' + String(e?.message || 'sin detalle').slice(0, 200)) }
   // Según el modelo, Cloudflare contesta en uno de estos tres formatos
   const sal = Array.isArray(x?.output) ? x.output : null;
@@ -88,15 +89,20 @@ async function conGratis(env, charla) {
   return { crudo: { role: 'assistant', content: texto, ...(usos.length ? { tool_calls: usos.map(u => ({ id: u.id, type: 'function', function: { name: u.nombre, arguments: JSON.stringify(u.datos ?? {}) } })) } : {}) }, texto, usos };
 }
 const agBien = m => m && (m.de === 'persona' ? typeof m.texto === 'string' : m.de === 'agente' ? m.crudo && typeof m.crudo === 'object' && !(m.crudo.role && m.crudo.role !== 'assistant') : m.de === 'datos' && Array.isArray(m.l) && m.l.every(x => x && typeof x.id === 'string' && typeof x.texto === 'string'));
+// Cuenta cada llamada al modelo, desde la página o desde Telegram. Devuelve si todavía queda lugar hoy.
+const AG_LLENO = 'Se llegó al tope de consultas de hoy. Mañana se renueva.';
+async function agCupo(db, env) {
+  const k = 'agente-' + new Date(Date.now() - 108e5).toISOString().slice(0, 10); // día de Argentina
+  const [, c] = await db.batch([db.prepare("DELETE FROM valores WHERE k LIKE 'agente-%' AND k <> ?").bind(k), db.prepare('INSERT INTO valores VALUES (?, 1) ON CONFLICT (k) DO UPDATE SET v = v + 1 RETURNING v').bind(k)]);
+  return c.results[0].v <= (+env.TOPE_AGENTE || AG_TOPE);
+}
 async function agente(db, r, env) {
   const t = await r.text();
   if (t.length > AG_LARGO) return mal('La charla quedó muy larga. Empieza una nueva.', 413);
   let x; try { x = JSON.parse(t) } catch { }
   if (!Array.isArray(x?.charla) || !x.charla.length || !x.charla.every(agBien)) return mal('dato inválido');
   if (!agMotores(env).includes(x.motor)) return mal('Ese modelo no está conectado en Cloudflare.', 409);
-  const k = 'agente-' + new Date(Date.now() - 108e5).toISOString().slice(0, 10); // día de Argentina
-  const [, c] = await db.batch([db.prepare("DELETE FROM valores WHERE k LIKE 'agente-%' AND k <> ?").bind(k), db.prepare('INSERT INTO valores VALUES (?, 1) ON CONFLICT (k) DO UPDATE SET v = v + 1 RETURNING v').bind(k)]);
-  if (c.results[0].v > (+env.TOPE_AGENTE || AG_TOPE)) return mal('Se llegó al tope de consultas de hoy. Mañana se renueva.', 429);
+  if (!await agCupo(db, env)) return mal(AG_LLENO, 429);
   try { return json(await (x.motor === 'claude' ? conClaude : conGratis)(env, x.charla)) }
   catch (e) { if (e.agente) return mal(e.agente, e.estado); throw e }
 }

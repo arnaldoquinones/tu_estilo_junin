@@ -13,6 +13,7 @@ const TABLAS = [
   'CREATE TABLE IF NOT EXISTS intentos (quien TEXT NOT NULL, ts INTEGER NOT NULL)',
   'CREATE INDEX IF NOT EXISTS intentos_q ON intentos (quien, ts)',
   'CREATE TABLE IF NOT EXISTS carga (lote TEXT NOT NULL, p TEXT NOT NULL, d TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (lote, p))',
+  ...TG_TABLAS,
   "INSERT OR IGNORE INTO valores VALUES ('sec', 0), ('epoca', 1), ('copia', 0)"
 ];
 let preparada = null;
@@ -72,7 +73,7 @@ async function ponerClave(db, nombre, clave, admin) {
   const sal = azar(16), h = await sha(sal + clave), b = normal(nombre);
   const x = await db.prepare(`INSERT INTO usuarios VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1)
     ON CONFLICT (buscar) DO UPDATE SET sal = ?4, clave = ?5, activo = 1, admin = MAX(admin * activo, ?6) RETURNING id`).bind('u' + azar(8), nombre.trim().replace(/\s+/g, ' '), b, sal, h, admin ? 1 : 0).first();
-  await db.prepare('DELETE FROM sesiones WHERE usuario = ?').bind(x.id).run();
+  await db.batch([db.prepare('DELETE FROM sesiones WHERE usuario = ?').bind(x.id), db.prepare('DELETE FROM telegram WHERE usuario = ?').bind(x.id)]);
   return x.id;
 }
 
@@ -122,7 +123,7 @@ async function hojaUsuarios(db, u, env) {
 <h2>Agregar una persona</h2><p>Si el nombre ya existe, se le cambia la contraseña y se cierra lo que tenía abierto.</p><form data-a="/api/persona">${NOMBRE}${NUEVA()}<button>Guardar persona</button></form>
 ${codigoOK(env.CODIGO_INICIAL) ? '<p class="aviso">Ya puedes borrar CODIGO_INICIAL en Cloudflare. Si un día olvidas tu contraseña, lo vuelves a agregar y entras a la dirección del sistema terminada en /codigo.</p>' : ''}`;
   }
-  return hoja(u.admin ? 'Usuarios' : 'Mi contraseña', `${t}<h2>Cambiar mi contraseña</h2><form data-a="/api/clave"><input type="hidden" name="nombre" autocomplete="username" value="${E(u.nombre)}"><label>Contraseña actual<input name="actual" type="password" required autocomplete="current-password"></label>${NUEVA('Contraseña nueva')}<button>Cambiar contraseña</button></form><p><a href="/">Volver al sistema</a></p>`);
+  return hoja(u.admin ? 'Usuarios' : 'Mi contraseña', `${t}<h2>Cambiar mi contraseña</h2><form data-a="/api/clave"><input type="hidden" name="nombre" autocomplete="username" value="${E(u.nombre)}"><label>Contraseña actual<input name="actual" type="password" required autocomplete="current-password"></label>${NUEVA('Contraseña nueva')}<button>Cambiar contraseña</button></form>${await hojaTelegram(db, u, env)}<p><a href="/">Volver al sistema</a></p>`);
 }
 
 /* Datos */
@@ -175,7 +176,7 @@ const CSS_LETRA = [400, 500, 600, 700].map(p => `@font-face{font-family:"IBM Ple
 const binario = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
 const TIPOS = { css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', webp: 'image/webp', woff2: 'font/woff2' };
 
-async function atender(r, env) {
+async function atender(r, env, ctx) {
   const url = new URL(r.url), ruta = url.pathname, post = r.method === 'POST';
   if (!post && r.method !== 'GET' && r.method !== 'HEAD') return mal('método no permitido', 405);
   // Archivos fijos
@@ -189,13 +190,15 @@ async function atender(r, env) {
     if (ruta === '/robots.txt') return resp('User-agent: *\nDisallow: /\n', 'text/plain');
     if (ruta === '/favicon.ico') return resp(null, 'image/x-icon', 204);
   }
+  const aviso = post && ruta === '/telegram'; // lo manda Telegram, no la página: se reconoce por su firma
   if (post) {
-    if (r.headers.get('Origin') !== url.origin) return mal('origen no permitido', 403);
+    if (!aviso && r.headers.get('Origin') !== url.origin) return mal('origen no permitido', 403);
     if (!(+r.headers.get('Content-Length') <= TOPE)) return mal('demasiado grande', 413);
   }
   const db = baseDe(env);
   if (!db) return hoja('Falta conectar la base', '<p>En Cloudflare, abre este Worker, entra en Bindings y agrega una conexión de tipo D1 database llamada <b>DB</b>. Después vuelve a cargar esta página.</p>', 503);
   await preparar(db);
+  if (aviso) return telegram(db, r, env, ctx);
   const cuerpo = async () => { try { const x = await r.json(); return x && typeof x === 'object' ? x : {} } catch { return {} } };
 
   if (ruta === '/entrar' && !post) return hojaEntrar(db);
@@ -214,6 +217,8 @@ async function atender(r, env) {
     return api ? mal('no existe', 404) : ir('/');
   }
   if (ruta === '/api/agente') return agente(db, r, env);
+  if (ruta === '/api/telegram') return tgConectar(db, u, env, url.origin);
+  if (ruta === '/api/telegram-quitar') { await db.prepare('DELETE FROM telegram WHERE usuario = ?').bind(u.id).run(); return json({ aviso: 'Telegram desconectado.' }) }
   if (ruta === '/api/guardar') return guardar(db, u, await cuerpo());
   if (ruta === '/api/copia') { await db.prepare("UPDATE valores SET v = ? WHERE k = 'copia'").bind(Date.now()).run(); return json({}) }
   if (ruta === '/api/salir') { await db.prepare('DELETE FROM sesiones WHERE huella = ?').bind(await sha(pase(r))).run(); return json({}, 200, { 'Set-Cookie': `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0` }) }
@@ -237,7 +242,7 @@ async function atender(r, env) {
   if (ruta === '/api/quitar') {
     const { id } = await cuerpo();
     if (typeof id !== 'string' || id === u.id) return mal('No puedes quitarte a ti.');
-    await db.batch([db.prepare('UPDATE usuarios SET activo = 0 WHERE id = ?').bind(id), db.prepare('DELETE FROM sesiones WHERE usuario = ?').bind(id)]);
+    await db.batch([db.prepare('UPDATE usuarios SET activo = 0 WHERE id = ?').bind(id), db.prepare('DELETE FROM sesiones WHERE usuario = ?').bind(id), db.prepare('DELETE FROM telegram WHERE usuario = ?').bind(id)]);
     return json({ aviso: 'Acceso quitado.' });
   }
   if (ruta === '/api/parte') return subirParte(db, r, url);
@@ -246,8 +251,8 @@ async function atender(r, env) {
 }
 
 export default {
-  async fetch(r, env) {
-    try { return await atender(r, env) }
+  async fetch(r, env, ctx) {
+    try { return await atender(r, env, ctx) }
     catch (e) {
       console.error(e?.stack || e);
       const lleno = /limit|quota/i.test(e?.message || '');
