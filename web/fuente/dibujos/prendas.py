@@ -364,7 +364,8 @@ if __name__ == '__main__':
     for n in solo:
         if n in PROD:
             g = PROD[n][0]().escala(*((1.1, .95) if n in ('jogging', 'jean') else (1.0, 1.0) if n == 'delantal' else (1.2, .93)))
-            for c in PROD[n][1].split(): save(g.color(COL[c])[0], f'{out}/{n}-{c}.webp', size=(800, 1000))
+            for c in PROD[n][1].split():   # sin fondo: el color de atrás lo pone la página
+                o, a = g.color(COL[c], False); Image.fromarray((np.dstack([o, a]).clip(0, 1)*255+.5).astype(np.uint8)).resize((800, 1000), Image.LANCZOS).save(f'{out}/{n}-{c}.webp', quality=82, method=6)
             v = dict(estampada=(236, 238, 244), capucha=(120, 126, 142), campera=COL['violeta']).get(n)
             if v:
                 o, a = g.color(v, False); im = Image.fromarray((np.dstack([o, a]).clip(0, 1)*255).astype(np.uint8)); im = im.crop(im.getbbox()); im.resize((im.width*4//5, im.height*4//5), Image.LANCZOS).save(f'{out}/hero-{n}.webp', quality=84, method=6)

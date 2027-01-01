@@ -1,6 +1,6 @@
 import { iniciarChat } from './bot.js';
 const $ = (id) => document.getElementById(id);
-const { productos, colores, whatsapp, negocio } = JSON.parse($('datos').textContent);
+const { productos, colores, luz, whatsapp, negocio } = JSON.parse($('datos').textContent);
 const { muestra } = negocio;
 const porId = Object.fromEntries(productos.map((p) => [p.id, p]));
 const pesos = (n) => '$ ' + n.toLocaleString('es-AR');
@@ -65,7 +65,7 @@ function pintar() {
   $('l-items').replaceChildren(...lista.map((i, n) => {
     const quitar = el('button', { type: 'button', className: 'l', textContent: 'Quitar', onclick: () => { lista.splice(n, 1); pintar(); $('l-titulo').focus(); } });
     quitar.setAttribute('aria-label', `Quitar ${porId[i.id].nombre}`);
-    return el('li', {}, el('img', { src: foto(i.id, i.color), alt: '', width: 56, height: 70 }), el('span', {}, renglon(i), el('b', { textContent: pesos(i.cant * porId[i.id].precio) })), quitar);
+    return el('li', {}, el('img', { src: foto(i.id, i.color), alt: '', width: 56, height: 70, style: `--c:${luz[i.color]}` }), el('span', {}, renglon(i), el('b', { textContent: pesos(i.cant * porId[i.id].precio) })), quitar);
   }));
   document.querySelectorAll('.l-total').forEach((e) => { e.textContent = pesos(suma(lista)); });
   document.querySelectorAll('.l-enviar').forEach((e) => { e.href = enlace(mensaje(lista)); });
@@ -83,21 +83,22 @@ const marcar = (grupo, b) => grupo.querySelectorAll('button').forEach((x) => x.s
 document.querySelector('.filtros').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   marcar(e.currentTarget, b);
-  document.querySelectorAll('.grilla>li').forEach((li) => { li.hidden = b.dataset.rubro !== '' && li.dataset.rubro !== b.dataset.rubro; });
+  e.currentTarget.closest('section').querySelector('.grilla').classList.toggle('todo', !b.dataset.rubro);   // con todo a la vista, el primero va grande
+  document.querySelectorAll('.grilla>li[data-id]').forEach((li) => { li.hidden = b.dataset.rubro !== '' && li.dataset.rubro !== b.dataset.rubro; });
 });
 document.querySelector('.grilla').addEventListener('click', (e) => {
   const b = e.target.closest('[data-color]'); if (!b) return;
   const li = b.closest('li'); marcar(b.parentElement, b);
-  elegido[li.dataset.id] = b.dataset.color; li.querySelector('img').src = foto(li.dataset.id, b.dataset.color);
+  elegido[li.dataset.id] = b.dataset.color; li.style.setProperty('--c', luz[b.dataset.color]); li.querySelector('img').src = foto(li.dataset.id, b.dataset.color);
 });
 
 /* ---------- Ficha: cada producto tiene su dirección (#remera), para poder compartirla ---------- */
 const ficha = $('ficha'); let actual = null, talle = '';
 function ponerColor(c) {
-  elegido[actual.id] = c; $('f-color').textContent = colores[c][0];
+  elegido[actual.id] = c; ficha.style.setProperty('--c', luz[c]); $('f-color').textContent = colores[c][0];
   $('f-foto').src = foto(actual.id, c); $('f-foto').alt = `${actual.nombre}, color ${colores[c][0].toLowerCase()}`;
   $('f-colores').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.color === c));
-  const li = document.querySelector(`.grilla [data-id="${actual.id}"]`); li.querySelector('img').src = foto(actual.id, c);
+  const li = document.querySelector(`.grilla [data-id="${actual.id}"]`); li.style.setProperty('--c', luz[c]); li.querySelector('img').src = foto(actual.id, c);
   li.querySelectorAll('[data-color]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.color === c));
 }
 function abrirFicha(p) {
@@ -146,10 +147,20 @@ $('l-datos').addEventListener('submit', (e) => {
 });
 
 /* ---------- Cotización por cantidad ---------- */
+// La prenda de al lado cambia con lo que se elige, y muestra el nombre escrito: [foto, color, alto del texto en %, tinta, tamaño, posición a lo ancho en %]
+const MUESTRAS = { Remeras: ['remera', 'azul', 41, '#fff'], Chombas: ['chomba', 'blanco', 52, '#22307f'], Buzos: ['capucha', 'negro', 45, '#fff'], Camperas: ['campera', 'violeta', 40, '#fff', .44, 64], Delantales: ['delantal', 'bordo', 44, '#fff', .8] };
+let ultima = '';
+const probar = () => {
+  const [id, c, alto, tinta, tam = 1, x = 50] = MUESTRAS[$('c-prenda').value] || MUESTRAS.Remeras, t = $('c-texto').value.trim(), s = $('c-tuyo'), caja = $('c-foto');
+  if (ultima !== id) { ultima = id; caja.querySelector('img').src = foto(id, c); caja.style.setProperty('--c', luz[c]); }
+  s.textContent = t || 'Tu logo acá'; s.classList.toggle('vacio', !t);
+  s.style.cssText = `top:${alto}%;left:${x}%;color:${tinta};--l:${tam * Math.min(1, 7.5 / Math.max(5, ...(t || 'Tu logo acá').split(/\s+/).map((x) => x.length)))}`;
+};
 const cotizar = () => {
-  const n = parseInt($('c-cant').value), d = $('c-det').value.trim();
-  $('c-enviar').href = enlace(['Hola. Quiero una cotización por cantidad.', `Prenda: ${$('c-prenda').value}`, ...(n > 0 ? [`Cantidad aproximada: ${n}`] : []), ...(d ? [`Qué lleva: ${d}`] : [])].join('\n'));
+  probar();
+  const n = parseInt($('c-cant').value), d = $('c-det').value.trim(), t = $('c-texto').value.trim();
+  $('c-enviar').href = enlace(['Hola. Quiero una cotización por cantidad.', `Prenda: ${$('c-prenda').value}`, ...(n > 0 ? [`Cantidad aproximada: ${n}`] : []), ...(t ? [`Nombre: ${t}`] : []), ...(d ? [`Qué lleva: ${d}`] : [])].join('\n'));
 };
 $('c-form').addEventListener('input', cotizar); $('c-form').addEventListener('submit', (e) => { e.preventDefault(); $('c-enviar').click(); });
 cotizar(); pintar(); ruta();
-iniciarChat({ productos, colores, negocio, pesos, enlace, foto });
+iniciarChat({ productos, colores, luz, negocio, pesos, enlace, foto });

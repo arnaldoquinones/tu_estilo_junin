@@ -16,8 +16,10 @@ const local = [
   ['Dirección', negocio.direccion], ['Horarios', negocio.horarios], ['WhatsApp', negocio.whatsapp],
   ['Instagram y TikTok', cuentas], ['Formas de pago', negocio.pagos], ['Envíos', negocio.envios],
 ];
+// Luz de atrás de cada prenda: clara para las oscuras, profunda para las claras
+const luz = { negro: '#8f9be0', blanco: '#4f63ea', azul: '#8fb4ff', gris: '#6a4fe0', marino: '#7d9cf5', bordo: '#e08aa6', indigo: '#9dbcf2', celeste: '#3f58c9', violeta: '#bd9dff', carbon: '#8f9be0', arena: '#7a5bd0', verde: '#9fc2b4' };
 const pesos = (n) => '$ ' + n.toLocaleString('es-AR');
-const datos = { productos, colores, whatsapp: numero, negocio };
+const datos = { productos, colores, luz, whatsapp: numero, negocio };
 ---
 <!doctype html>
 <html lang="es-AR">
@@ -63,15 +65,15 @@ const datos = { productos, colores, whatsapp: numero, negocio };
 <main>
 <section class="hero" id="inicio">
   <div class="ia">
+    <svg width="0" height="0" class="oculto" aria-hidden="true"><linearGradient id="luz-ai" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8fd6ff"/><stop offset=".5" stop-color="#9a9cff"/><stop offset="1" stop-color="#d79bff"/></linearGradient></svg>
     <form id="ia-form">
-      <span class="ia-marca"><svg class="destello" viewBox="0 0 32 32" aria-hidden="true"><path d="M13 4.5c1.2 7 3.500 9.300 10.500 10.500-7 1.200-9.300 3.500-10.500 10.500C11.800 18.500 9.500 16.200 2.500 15 9.500 13.800 11.800 11.500 13 4.500zM25 2.500c.5 3 1.500 4 4.500 4.500-3 .5-4 1.500-4.500 4.500-.5-3-1.500-4-4.500-4.500 3-.5 4-1.500 4.500-4.500zM25.500 20c.5 3 1.500 4 4.500 4.500-3 .5-4 1.500-4.500 4.500-.5-3-1.500-4-4.500-4.500 3-.5 4-1.500 4.500-4.500z"/></svg><b>AI</b></span>
-      <input id="ia-texto" aria-label="Preguntale a la AI" placeholder="¿En qué podemos ayudarte?" autocomplete="off" maxlength="300" enterkeyhint="send">
-      <button type="submit"><span>Preguntar</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5.500l6.500 6.500-6.500 6.500"/></svg></button>
+      <textarea id="ia-texto" rows="1" aria-label="Preguntale a la AI" placeholder="¿En qué podemos ayudarte?" autocomplete="off" maxlength="300" enterkeyhint="send"></textarea>
+      <div class="ia-pie"><span><svg class="destello" viewBox="0 0 32 32" aria-hidden="true"><path d="M13 4.5c1.2 7 3.500 9.300 10.500 10.500-7 1.200-9.300 3.500-10.500 10.500C11.800 18.500 9.500 16.200 2.500 15 9.500 13.800 11.800 11.500 13 4.500zM25 2.500c.5 3 1.500 4 4.500 4.500-3 .5-4 1.500-4.500 4.500-.5-3-1.500-4-4.500-4.500 3-.5 4-1.500 4.500-4.500zM25.500 20c.5 3 1.500 4 4.500 4.500-3 .5-4 1.500-4.500 4.500-.5-3-1.500-4-4.500-4.500 3-.5 4-1.500 4.500-4.500z"/></svg>Asistente AI</span><button type="submit" aria-label="Preguntar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.500V5M5.500 11.500L12 5l6.500 6.500"/></svg></button></div>
     </form>
-    <div class="ia-ideas" role="group" aria-label="Preguntas para empezar"><button type="button">¿Cuánto sale la campera?</button><button type="button">Mostrame remeras</button><button type="button">Uniformes para mi empresa</button></div>
+    <div class="ia-ideas" role="group" aria-label="Preguntas para empezar"><button type="button">¿Cuánto sale la campera?</button><button type="button">Mostrame remeras</button><button type="button">Uniformes de trabajo</button></div>
   </div>
   <div class="texto">
-    <h1>Ropa, estampados y uniformes en Junín</h1>
+    <h1>Ropa, estampados y uniformes <span>en Junín</span></h1>
     <p>Armá tu pedido y compralo en la web, o consultanos por WhatsApp antes de decidir.</p>
     <div class="fila"><a class="btn" href="#catalogo">Ver el catálogo</a><a class="btn b" href="#medida">Pedir por cantidad</a></div>
   </div>
@@ -88,13 +90,12 @@ const datos = { productos, colores, whatsapp: numero, negocio };
       {rubros.map((r) => <button type="button" aria-pressed="false" data-rubro={r}>{r}</button>)}
     </div>
   </div>
-  <ul class="grilla">
+  <ul class="grilla todo">
     {productos.map((p, i) => (
-      <li data-rubro={p.rubro} data-id={p.id}>
+      <li data-rubro={p.rubro} data-id={p.id} style={`--c:${luz[p.colores[0]]}`}>
         <a href={'#' + p.id} aria-label={`${p.nombre}: ver colores y talles`}><img src={`fotos/${p.id}-${p.colores[0]}.webp`} width="800" height="1000" alt="" loading={i < 4 ? 'eager' : 'lazy'}></a>
         <div class="datos">
-          <h3>{p.nombre}</h3>
-          <p class="precio">{pesos(p.precio)}</p>
+          <div class="nom"><h3>{p.nombre}</h3><p class="precio">{pesos(p.precio)}</p></div>
           <p class="det">{p.detalle}</p>
           <div class="colores" role="group" aria-label={`Color de ${p.nombre}`}>
             {p.colores.map((c, j) => <button type="button" aria-pressed={j === 0 ? 'true' : 'false'} data-color={c} aria-label={colores[c][0]} title={colores[c][0]}><i style={`background:${colores[c][1]}`}></i></button>)}
@@ -103,12 +104,13 @@ const datos = { productos, colores, whatsapp: numero, negocio };
         </div>
       </li>
     ))}
+    <li class="propio"><a href="#medida"><span class="parche">Tu logo</span><b>¿Son varios? Hacelas con tu diseño</b><span class="ir">Pedir por cantidad</span></a></li>
   </ul>
 </section>
 
 <section id="medida">
-  <div class="panel cotizar">
-    <div class="foto"><img src="fotos/chomba-marino.webp" width="800" height="1000" alt="Chomba azul marino con un escudo bordado, de ejemplo" loading="lazy"></div>
+  <div class="cotizar">
+    <div class="foto" id="c-foto"><img src="fotos/remera-azul.webp" width="800" height="1000" alt="" loading="lazy"><span class="tuyo" id="c-tuyo" aria-hidden="true">Tu logo acá</span></div>
     <form id="c-form">
       <h2>Estampados y uniformes por cantidad</h2>
       <p>Para tu empresa, tu club, tu escuela o tu grupo. Contanos qué necesitás y seguimos por WhatsApp.</p>
@@ -116,6 +118,7 @@ const datos = { productos, colores, whatsapp: numero, negocio };
         <div><label for="c-prenda">Prenda</label><select id="c-prenda"><option>Remeras</option><option>Chombas</option><option>Buzos</option><option>Camperas</option><option>Delantales</option><option>Otra prenda</option></select></div>
         <div><label for="c-cant">Cuántas</label><input id="c-cant" type="number" inputmode="numeric" min="1" max="99999" placeholder="Por ejemplo, 20"></div>
       </div>
+      <label for="c-texto">Probá cómo queda tu nombre</label><input id="c-texto" maxlength="22" autocomplete="off" placeholder="Por ejemplo, Los Ceibos">
       <label for="c-det">Qué lleva</label><textarea id="c-det" rows="2" maxlength="400" placeholder="Por ejemplo, escudo al frente y nombre en la espalda"></textarea>
       <a class="btn wa" id="c-enviar" target="_blank" rel="noopener">Pedir cotización por WhatsApp</a>
       <p class="aviso">Si tenés el logo o el dibujo, mandalo en el mismo chat.</p>
@@ -124,7 +127,7 @@ const datos = { productos, colores, whatsapp: numero, negocio };
 </section>
 
 <section id="comprar">
-  <div class="panel pasos">
+  <div class="pasos">
     <h2>Cómo comprar</h2>
     <ol>
       <li><h3>Armá tu pedido</h3><p>Elegí color, talle y cantidad de cada producto. Podés sumar todos los que quieras.</p></li>
@@ -140,9 +143,11 @@ const datos = { productos, colores, whatsapp: numero, negocio };
 </section>
 
 <section id="local">
-  <div class="panel">
-    <h2>El local</h2>
-    <dl>{local.map(([k, v]) => <div><dt>{k}</dt><dd class={v ? '' : 'falta'}>{v || 'A completar'}</dd></div>)}</dl>
+  <div class="final">
+    <h2>¿Dudas con el talle, la tela o el diseño?</h2>
+    <p>Escribinos y lo vemos juntos.</p>
+    <a class="btn wa" href={`https://wa.me/${numero}?text=${encodeURIComponent('Hola. Quiero hacer una consulta.')}`} target="_blank" rel="noopener">Escribir por WhatsApp</a>
+    <dl>{local.filter(([, v]) => v).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
   </div>
 </section>
 </main>
@@ -203,9 +208,10 @@ const datos = { productos, colores, whatsapp: numero, negocio };
 </dialog>
 <button id="chat-abrir" type="button" hidden aria-label="Preguntale a la AI"><svg class="destello" viewBox="0 0 32 32" aria-hidden="true"><path d="M13 4.5c1.2 7 3.500 9.300 10.500 10.500-7 1.200-9.300 3.500-10.500 10.500C11.800 18.500 9.500 16.200 2.500 15 9.500 13.800 11.800 11.500 13 4.500zM25 2.500c.5 3 1.500 4 4.500 4.500-3 .5-4 1.500-4.500 4.500-.5-3-1.500-4-4.500-4.500 3-.5 4-1.500 4.500-4.500zM25.500 20c.5 3 1.500 4 4.500 4.500-3 .5-4 1.500-4.500 4.500-.5-3-1.500-4-4.500-4.500 3-.5 4-1.500 4.500-4.500z"/></svg>AI</button>
 <section id="chat" role="dialog" aria-labelledby="chat-titulo" hidden>
-  <div class="chat-cab"><span class="ia-marca"><svg class="destello" viewBox="0 0 32 32" aria-hidden="true"><path d="M13 4.5c1.2 7 3.500 9.300 10.500 10.500-7 1.200-9.300 3.500-10.500 10.500C11.800 18.500 9.500 16.200 2.500 15 9.500 13.800 11.800 11.500 13 4.500zM25 2.500c.5 3 1.500 4 4.500 4.500-3 .5-4 1.500-4.500 4.500-.5-3-1.500-4-4.500-4.500 3-.5 4-1.500 4.500-4.500zM25.500 20c.5 3 1.500 4 4.500 4.500-3 .5-4 1.500-4.500 4.500-.5-3-1.500-4-4.500-4.500 3-.5 4-1.500 4.500-4.500z"/></svg></span><div><h2 id="chat-titulo" tabindex="-1">Asistente AI</h2><p>Puede equivocarse. Lo importante, confirmalo por WhatsApp.</p></div><button class="cerrar" id="chat-cerrar" type="button" aria-label="Cerrar el asistente">×</button></div>
+  <div class="chat-cab"><svg class="destello" viewBox="0 0 32 32" aria-hidden="true"><path d="M13 4.5c1.2 7 3.500 9.300 10.500 10.500-7 1.200-9.300 3.500-10.500 10.500C11.800 18.500 9.500 16.200 2.500 15 9.500 13.800 11.800 11.500 13 4.500zM25 2.500c.5 3 1.500 4 4.500 4.500-3 .5-4 1.500-4.500 4.500-.5-3-1.500-4-4.500-4.500 3-.5 4-1.500 4.500-4.500zM25.500 20c.5 3 1.500 4 4.500 4.500-3 .5-4 1.500-4.500 4.500-.5-3-1.500-4-4.500-4.500 3-.5 4-1.500 4.500-4.500z"/></svg><h2 id="chat-titulo" tabindex="-1">Asistente AI</h2><button id="chat-nueva" type="button" hidden>Empezar de nuevo</button><button id="chat-cerrar" type="button" aria-label="Cerrar el asistente"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="chat-charla" role="log" aria-live="polite" tabindex="0" aria-label="Conversación"></div>
-  <form id="chat-form"><input id="chat-texto" aria-label="Tu mensaje" placeholder="Escribí tu pregunta" autocomplete="off" maxlength="300" enterkeyhint="send"><button type="submit" aria-label="Enviar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5"/></svg></button></form>
+  <form id="chat-form"><textarea id="chat-texto" rows="1" aria-label="Tu mensaje" placeholder="Escribí tu pregunta" autocomplete="off" maxlength="300" enterkeyhint="send"></textarea><button type="submit" aria-label="Enviar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.500V5M5.500 11.500L12 5l6.500 6.500"/></svg></button></form>
+  <p class="chat-aviso">Puede equivocarse. Lo importante, confirmalo por WhatsApp.</p>
 </section>
 <p id="av" role="status" hidden></p>
 
