@@ -296,7 +296,7 @@ const TIPO={venta:'Venta',compra:'Compra',cobro:'Cobro a cliente',pago:'Pago a p
 const IVA=['Consumidor final','Responsable inscripto','Monotributista','Exento','No alcanzado'];
 
 /* Datos: cada operación es un registro que no se modifica. Stock, caja y deudas se calculan de ahí. */
-const nuevo=()=>({prod:new Map,con:new Map,reg:new Map,ok:{},viejo:{},mias:[],n:0,sid:uid(),cola:Promise.resolve(),escribir:null});
+const nuevo=()=>({prod:new Map,con:new Map,reg:new Map,ok:{},viejo:{},mias:[],n:0,sid:uid(),cola:Promise.resolve(),escribir:null,ponerseAlDia:null,duda:null});
 let vivo=nuevo(),S=vivo,demo=false,C,yo=null,miNombre='',user=null,baja=null,nombres={},solo=false;
 
 function calcular(){
@@ -359,16 +359,22 @@ function planear(){
 }
 // Una sola persona escribe cada registro: el de su propia sesión. Así nadie pisa lo de otro.
 // Varias operaciones juntas se guardan en una sola escritura: o entran todas o ninguna.
+// Si se corta la conexión, puede que se hayan guardado igual: quedan en duda (S.duda) hasta ver qué hay en la base.
+const igualQue=l=>l.reduce((t,o,n)=>t.replaceAll(o.id,'#'+n),JSON.stringify(l.map(({id,ts,u,...o})=>o)));
 function anotar(...l){
- const s=S,t=Date.now();l=l.map((o,n)=>({id:uid(),ts:t+n,u:demo?null:yo,...o}));const o=l[0];
+ const s=S,t=Date.now();l=l.map((o,n)=>({id:uid(),ts:t+n,u:demo?null:yo,...o}));
  const f=async()=>{
-  if(s.mias.length>=150){s.mias=[];s.n++}
-  const id=s.sid+'-'+s.n,a=[...s.mias,...l];
-  try{await s.escribir('registro/'+id,{ops:a})}catch(e){if(e?.code!=='unavailable')throw e;await new Promise(r=>setTimeout(r,700+Math.random()*600));await s.escribir('registro/'+id,{ops:a})}
-  s.mias=a;s.reg.set(id,a);if(s===S)pintar();return o};
+  if(s.duda){await s.ponerseAlDia?.();
+   // si es lo mismo, es un reintento: va con la identidad de la primera vez, para no duplicarlo
+   const d=s.duda;if(igualQue(d)===igualQue(l)){l=d;s.mias=s.mias.filter(o=>!d.some(x=>x.id===o.id))}}
+  if(s.mias.length>=150&&!s.duda){s.mias=[];s.n++}
+  const id=s.sid+'-'+s.n,a=[...s.mias,...l],va=()=>s.escribir('registro/'+id,{ops:a});
+  try{await va().catch(async e=>{if(e?.code!=='unavailable')throw e;await new Promise(r=>setTimeout(r,700+Math.random()*600));await va()})}catch(e){if(e?.code==='unavailable')s.duda=l;throw e}
+  s.duda=null;s.mias=a;s.reg.set(id,a);if(s===S)pintar();return l[0]};
  return s.cola=s.cola.catch(()=>{}).then(f);
 }
-const guardar=(col,d)=>{const s=S;return s.escribir(col+'/'+d.id,d).then(()=>{s[col==='productos'?'prod':'con'].set(d.id,d);if(s===S)pintar()})};
+// desde: cómo era la ficha al abrir el formulario. Si otra persona la cambió mientras tanto, no se pisa
+const guardar=(col,d,desde)=>{const s=S,hoy=s[col==='productos'?'prod':'con'].get(d.id);if(desde&&JSON.stringify(hoy)!==JSON.stringify(desde))alto('Otra persona cambió estos datos. Cancela y vuelve a abrirlos para no perder ese cambio.');return s.escribir(col+'/'+d.id,d).then(()=>{s[col==='productos'?'prod':'con'].set(d.id,d);if(s===S)pintar()})};
 const errTxt=e=>e?.code==='quota_exceeded'?'No queda espacio para guardar. Descarga una copia y avisa al administrador.':e?.code==='invalid_argument'?'No se guardó. Es posible que solo tengas permiso para ver.':'No se guardó. Revisa la conexión y vuelve a intentar.';
 async function enviar(btn,err,fn){
  err.textContent='';
@@ -716,19 +722,19 @@ const A={
    if(cod&&prods().some(x=>x.cod===cod&&x.id!==p?.id))alto('Otro producto ya usa ese código.');
    if(!p&&prods().some(x=>llano(x.nombre)===llano(nombre)))alto('Ya existe un producto con ese nombre.');
    const n={...p,id:p?.id||uid(),nombre,cod,clase,uni:$('pu').value,precio:ve?precio:p?.precio||0,min,pserv:ve?pserv:0};if(!R){n.rev=ve&&$('prv').value?1:0;n.mo=mo;n.gas=gas;if(!p||costo!==C.costo[p.id].c){n.costo=costo;n.costoTs=Date.now()}}
-   await guardar('productos',n);
+   await guardar('productos',n,p);
    if(q)try{await anotar({t:'ajuste',p:n.id,n:nombre,q,nota:'Stock inicial'})}catch{return 'El producto se guardó, pero su cantidad no. Usa Ajustar para cargarla.'}
    return 'Producto guardado.'});
   const leer=()=>{const v=$('pt').value==='venta',c=(i,x)=>R?x:cen($(i).value);return{mat:c('pk',k.mat),mo:v||R?c('ph',k.mo):0,gas:v||R?c('pg',k.gas):0,precio:v?cen($('pp').value):0,pserv:v?cen($('ps').value):0}};
   const v=()=>{if(!$('pt'))return;const ve=$('pt').value==='venta',u={u:'unidad',kg:'kilo',m:'metro',l:'litro'}[$('pu').value],x=leer(),g=(pr,c)=>[pr,c].every(n=>n>=0)?'Cuesta '+P(c)+(pr?', ganas '+P(pr-c)+' ('+Math.round((pr-c)/pr*100)+' %)':''):'';for(const e of $('fd').querySelectorAll('.ven'))e.hidden=!ve;
    $('pct').textContent=(ve?'Costos por ':'Costo por ')+u;if(!R)$('pk').parentNode.firstChild.data=ve?'Materia prima, o costo de compra':'Costo';$('pr1').textContent=g(x.precio,x.mat+x.mo+x.gas);$('pr2').textContent=g(x.pserv,x.mo+x.gas)};
   $('fd').oninput=v;v()},
- bajap(d){const p=S.prod.get(d.i);ventana('Dejar de usar '+p.nombre,'<p>Ya no aparecerá para vender ni en Stock. Sus operaciones anteriores se conservan.</p>',async()=>{await guardar('productos',{...p,baja:true});for(const k of['v','c']){car[k]=car[k].filter(i=>i.p!==p.id);$(k+'i')._h=null;carro(k)}return 'Producto retirado.'},'Dejar de usar')},
+ bajap(d){const p=S.prod.get(d.i);ventana('Dejar de usar '+p.nombre,'<p>Ya no aparecerá para vender ni en Stock. Sus operaciones anteriores se conservan.</p>',async()=>{await guardar('productos',{...S.prod.get(p.id),baja:true});for(const k of['v','c']){car[k]=car[k].filter(i=>i.p!==p.id);$(k+'i')._h=null;carro(k)}return 'Producto retirado.'},'Dejar de usar')},
  ajuste(d){const p=S.prod.get(d.i),h=C.st[p.id]||0;ventana('Ajustar '+p.nombre,`<p>El sistema dice que hay ${Q(h)} ${E(p.uni)}.</p>`+I('aq','Cantidad contada')+I('an','Motivo','','maxlength="200" placeholder="Rotura, conteo, consumo propio"'),()=>{const v=$('aq').value,q=r3(num(v)),nota=$('an').value.trim();if(!v.trim()||!(q>=0))alto('Escribe la cantidad contada.');if(!nota)alto('Escribe el motivo.');const dif=r3(q-(C.st[p.id]||0));if(!dif)alto('Es la misma cantidad: no hay nada que ajustar.');return anotar({t:'ajuste',p:p.id,n:p.nombre,q:dif,nota})})},
  cont(d){const c=S.con.get(d.i),t=c?.tipo||d.t,cl=t==='cliente';
   ventana((c?'Editar ':'Agregar ')+t,'<div class="fic">'+I('cn','Nombre o razón social',c?.nombre,'maxlength="120" required')+I('cu','CUIT o DNI',c?.cuit,'maxlength="20" inputmode="numeric"')+I('cf','Teléfono',c?.tel,'maxlength="40" type="tel"')+I('cdom','Domicilio',c?.dom,'maxlength="200" placeholder="Calle, número y localidad"')+I('cmail','Email',c?.email,'maxlength="120" inputmode="email"')+I('cweb','Website',c?.web,'maxlength="200" inputmode="url"')+Sel('cv','Condición frente al IVA',IVA.map(x=>[x,x]),c?.iva||(cl?IVA[0]:IVA[1]))+(cl?'':I('cpz','Días que da para pagar',c?.plazo||'','inputmode="numeric" placeholder="Por ejemplo, 30"'))+(c?'':I('cd',cl?'Deuda que ya tenía contigo':'Deuda que ya tienes con este proveedor'))+'</div>',async()=>{
    const nombre=$('cn').value.trim(),m=c?0:cen($('cd').value);if(!nombre)alto('Escribe el nombre.');const plazo=cl?0:num($('cpz').value);if(!(m>=0))alto('Revisa la deuda.');if(!(plazo>=0&&plazo<=365&&Number.isInteger(plazo)))alto('Revisa los días para pagar: un número entero, hasta 365.');const email=$('cmail').value.trim(),web=$('cweb').value.trim();if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))alto('Revisa el email. Tiene que ser como nombre@empresa.com.');if(web&&!enlaceWeb(web))alto('Revisa el website. Tiene que ser como www.empresa.com.');if(!c&&cons(t).some(x=>llano(x.nombre)===llano(nombre)))alto('Ya existe un '+t+' con ese nombre.');
-   const n={...c,id:c?.id||uid(),tipo:t,nombre,cuit:$('cu').value.trim(),tel:$('cf').value.trim(),dom:$('cdom').value.trim(),email,web,iva:$('cv').value,...(cl?{}:{plazo})};await guardar('contactos',n);
+   const n={...c,id:c?.id||uid(),tipo:t,nombre,cuit:$('cu').value.trim(),tel:$('cf').value.trim(),dom:$('cdom').value.trim(),email,web,iva:$('cv').value,...(cl?{}:{plazo})};await guardar('contactos',n,c);
    if(m)try{await anotar({t:'inicial',c:n.id,tot:m})}catch{return 'Se guardó el '+t+', pero no su deuda anterior.'}
    return 'Guardado.'});$('dlg').className='ancha'},
  cuenta(d){const c=S.con.get(d.i),l=C.l.filter(o=>!C.nula.has(o.id)&&o.c===c.id&&(o.medio==='cc'||['cobro','pago','inicial'].includes(o.t)));let s=0;
@@ -749,11 +755,11 @@ const A={
    const p=ed||S.prod.get($('rp0').value),rinde=num($('rn').value),mo=cen($('ro').value),gas=cen($('rg').value),otros=mo+gas;
    if(!p)alto('Elige qué producto se fabrica.');if(!(rinde>0))alto('Escribe cuánto sale de una tanda.');if(!(mo>=0)||!(gas>=0))alto('Revisa la mano de obra y los otros gastos.');
    const items=ing.filter(i=>i.p||i.q.trim()).map(i=>{const q=r3(num(i.q));if(!i.p)alto('Falta elegir una materia prima.');if(i.p===p.id)alto('Un producto no puede ser materia prima de sí mismo.');if(!(q>0))alto('Revisa la cantidad de '+np(i.p)+'.');return{p:i.p,q}});
-   if(!items.length)alto('Agrega al menos una materia prima.');if(new Set(items.map(i=>i.p)).size<items.length)alto('Hay una materia prima repetida.');
+   if(JSON.stringify(S.prod.get(p.id).receta)!==JSON.stringify(R))alto('Otra persona cambió esta lista. Cancela y vuelve a abrirla para no perder ese cambio.');if(!items.length)alto('Agrega al menos una materia prima.');if(new Set(items.map(i=>i.p)).size<items.length)alto('Hay una materia prima repetida.');
    await guardar('productos',{...S.prod.get(p.id),receta:{rinde,items,otros,gas}});return 'Materia prima guardada.'});
   pintaIng()},
  ingmas(){ing.push({p:'',q:''});pintaIng()},ingmenos(d){ing.splice(+d.n,1);pintaIng()},
- recbaja(d){const p=S.prod.get(d.i);ventana('Quitar la materia prima de '+p.nombre,'<p>El producto sigue en Stock. Las órdenes ya creadas conservan la suya.</p>',async()=>{const n={...p};delete n.receta;await guardar('productos',n);return 'Lista quitada.'},'Quitar')},
+ recbaja(d){const p=S.prod.get(d.i);ventana('Quitar la materia prima de '+p.nombre,'<p>El producto sigue en Stock. Las órdenes ya creadas conservan la suya.</p>',async()=>{const n={...S.prod.get(p.id)};delete n.receta;await guardar('productos',n);return 'Lista quitada.'},'Quitar')},
  orden(d){const l=prods().filter(p=>p.receta);if(!l.length)return A.receta({});
   ventana('Nueva orden de producción',Sel('op','Producto',l.map(p=>[p.id,p.nombre]),d.i)+`<div class="dos">${I('oq','Cantidad a fabricar',d.q?String(d.q).replace('.',','):'')}${I('of','Para cuándo','','type="date"')}</div>`+I('or','Responsable','','maxlength="80"')+I('on','Nota','','maxlength="200"')+'<p class="m" id="oi"></p>',()=>{
    const p=S.prod.get($('op').value),q=r3(num($('oq').value));if(!(q>0))alto('Escribe cuánto quieres fabricar.');if(!p?.receta)alto('Ese producto ya no tiene materia prima cargada.');const R=p.receta,k=q/R.rinde;
@@ -1077,10 +1083,11 @@ async function conectar(){
  cl?.use?.('downloads').then(d=>{baja=d;$('desc').hidden=!d}).catch(()=>{});
  let db=null;try{db=await cl?.use?.('db')}catch{}
  if(!db){clearTimeout(espera);falla='Aquí no se pueden guardar datos. Abre el sistema desde su enlace en claude.ai, con tu cuenta iniciada.';estado();$('inicio').hidden=false;return}
- vivo.escribir=(p,d)=>db.doc(p).set(d);
+ vivo.escribir=(p,d)=>db.doc(p).set(d);vivo.ponerseAlDia=db.alDia;
  const fin=e=>{falla=e?.code==='resource_exhausted'||e?.code==='unavailable'?'Se cortó la conexión con los datos. Recarga la página.':'Se perdió el acceso a los datos.';vivo.escribir=null;estado()};
  for(const [k,col,f] of [['prod','productos',d=>d],['con','contactos',d=>d],['reg','registro',d=>d.ops||[]]])db.collection(col).onSnapshot(s=>{
   vivo[k]=new Map(s.docs.map(d=>[d.id,k==='reg'?f(d.data()):{...d.data(),id:d.id}]));
+  if(k==='reg'&&vivo.duda){const g=vivo.reg.get(vivo.sid+'-'+vivo.n);if(g?.some(o=>o.id===vivo.duda[0].id))vivo.mias=g} // sí se había guardado
   if(k==='reg'&&vivo.mias.length)vivo.reg.set(vivo.sid+'-'+vivo.n,vivo.mias);
   if(!s.metadata.fromCache||s.size)vivo.ok[k]=1;if(!s.metadata.fromCache)vivo.viejo[k]=1;
   if(vivo.viejo.prod&&vivo.viejo.con&&vivo.viejo.reg){clearTimeout(espera);falla=''}

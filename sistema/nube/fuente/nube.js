@@ -10,7 +10,7 @@
       x = await r.json();
     } catch { throw { code: 'unavailable' } }
     if (r.status === 401) { saliendo = true; location.replace('/entrar'); throw { code: 'revoked' } }
-    if (!r.ok) throw { code: r.status >= 500 ? 'unavailable' : 'invalid_argument', texto: x.error, estado: r.status };
+    if (!r.ok) throw { code: r.status >= 500 ? 'unavailable' : 'invalid_argument', texto: x.error, estado: r.status, ...(r.status === 409 ? { aviso: x.error } : {}) };
     return x;
   }
   const foto = c => { const l = Object.entries(datos[c]).map(([id, x]) => ({ id, exists: true, data: () => x.d })); return { docs: l, size: l.length, empty: !l.length, metadata: { fromCache: false, hasPendingWrites: false } } };
@@ -41,12 +41,14 @@
   /* Guardar: si la conexión falla se vuelve a mandar lo mismo; repetirlo no duplica nada */
   async function guardar(p, d) {
     if (!yo) throw { code: 'unavailable' };
+    const [col, id] = p.split('/'), b = datos[col]?.[id]?.n || 0; // sobre qué versión se hizo el cambio, y de qué copia
     let r;
-    for (let i = 0; ; i++) try { r = await pedir('/api/guardar', { p, d }); break } catch (e) { if (e.code !== 'unavailable' || i > 1) throw e; await new Promise(f => setTimeout(f, 800 * (i + 1))) }
+    for (let i = 0; ; i++) try { r = await pedir('/api/guardar', { p, d, b, e: epoca }); break } catch (e) { if (e.code !== 'unavailable' || i > 1) throw e; await new Promise(f => setTimeout(f, 800 * (i + 1))) }
     const c = aplicar({ p, d, n: r.n }); if (c) avisar(new Set([c])); // n general no cambia: puede haber algo de otra persona en el medio
   }
   const db = {
     doc: p => ({ set: d => guardar(p, d) }),
+    alDia: async () => { await corriendo; await traer() },
     collection: c => ({ onSnapshot: f => { oyentes.push({ c, f }); if (listo) f(foto(c)) } })
   };
   const esperar = () => new Promise(r => { const t = setInterval(() => { if (yo) { clearInterval(t); r() } }, 50) });

@@ -1,5 +1,5 @@
 import { chromium } from 'playwright-core';import assert from 'assert';import fs from 'fs';
-const U='http://localhost:8787/',br=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const U=`http://localhost:${process.env.PUERTO||8787}/`,br=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']});
 const t0=Date.now(),L=m=>console.log(((Date.now()-t0)/1000).toFixed(1),m);
 const ctx=async(o)=>{const c=await br.newContext({locale:'es-AR',timezoneId:'America/Argentina/Buenos_Aires',acceptDownloads:true,...o}),p=await c.newPage();p.setDefaultTimeout(7000);p.on('console',m=>['error','warning'].includes(m.type())&&console.log('  consola:',m.text().slice(0,200)));p.on('pageerror',e=>console.log('  ERROR',e.message));return p};
 const est=p=>p.waitForFunction(()=>document.getElementById('est')?.textContent==='Datos compartidos al día');

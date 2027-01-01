@@ -139,12 +139,18 @@ async function guardar(db, u, x) {
   // Cada persona escribe solo sus propias operaciones, con su nombre.
   if (reg && !(Array.isArray(x.d.ops) && x.d.ops.length <= 500 && x.d.ops.every(o => o && typeof o.id === 'string' && typeof o.t === 'string' && Number.isFinite(o.ts) && o.u === u.id))) return mal('operación inválida');
   if (!reg && x.d.id !== x.p.split('/')[1]) return mal('dato inválido');
-  const [, f] = await db.batch([
+  // e: de qué copia son los datos que tenía la persona. b: qué versión de la ficha editó. Una página vieja no los manda.
+  const e = Number.isInteger(x.e) ? x.e : null, b = Number.isInteger(x.b) ? x.b : null;
+  const [, f, v] = await db.batch([
     db.prepare("UPDATE valores SET v = v + 1 WHERE k = 'sec'"),
-    db.prepare(`INSERT INTO docs SELECT ?1, ?2, v, ?3, ?4 FROM valores WHERE k = 'sec'
-      ON CONFLICT (p) DO UPDATE SET d = excluded.d, n = excluded.n, u = excluded.u, ts = excluded.ts WHERE ?5 = 0 OR docs.u = excluded.u RETURNING n`).bind(x.p, JSON.stringify(x.d), u.id, Date.now(), reg ? 1 : 0)
+    db.prepare(`INSERT INTO docs SELECT ?1, ?2, v, ?3, ?4 FROM valores WHERE k = 'sec' AND (?6 IS NULL OR ?6 = (SELECT v FROM valores WHERE k = 'epoca'))
+      ON CONFLICT (p) DO UPDATE SET d = excluded.d, n = excluded.n, u = excluded.u, ts = excluded.ts
+      WHERE CASE ?5 WHEN 1 THEN docs.u = excluded.u ELSE ?7 IS NULL OR docs.n = ?7 OR docs.d = excluded.d END RETURNING n`).bind(x.p, JSON.stringify(x.d), u.id, Date.now(), reg ? 1 : 0, e, b),
+    db.prepare("SELECT v FROM valores WHERE k = 'epoca'")
   ]);
-  return f.results.length ? json({ n: f.results[0].n }) : mal('ese registro es de otra persona', 409);
+  if (f.results.length) return json({ n: f.results[0].n });
+  if (e !== null && v.results[0].v !== e) return mal('Se abrió una copia de seguridad y los datos cambiaron. Vuelve a cargar la página y repite esto.', 409);
+  return mal(reg ? 'ese registro es de otra persona' : 'Otra persona cambió estos datos recién. Cancela y vuelve a abrirlos para no perder ese cambio.', 409);
 }
 // Abrir una copia: se sube por partes a una tabla aparte y al final se cambia todo junto. Si algo falla, queda lo que había.
 async function subirParte(db, r, url) {
