@@ -19,12 +19,12 @@ Cloudflare mira la rama `master`. Cada cambio que llega ahí se publica solo.
 
 Los nombres en Cloudflare tienen que ser exactamente esos.
 
-## Pruebas del sistema
-
-Con Chrome y Node instalados, desde `sistema/nube/fuente/pruebas`: `npm ci` la primera vez y después `npm test`. Tardan menos de un minuto y usan una base de prueba en la computadora: no tocan los datos reales.
-
 ## Qué no va acá
 
 Contraseñas, claves y copias de los datos del negocio. Los datos viven en la base de Cloudflare y el código `CODIGO_INICIAL` se carga como secreto en su panel.
 
 `sistema/index.html` y `sistema/independiente/fuente/web/index.html` son el mismo archivo: si cambia uno, se copia al otro.
+
+## Pruebas del sistema
+
+Con Chrome y Node instalados, desde `sistema/nube/fuente/pruebas`: `npm ci` la primera vez y después `npm test`. Tardan menos de un minuto y usan una base de prueba en la computadora: no tocan los datos reales.
